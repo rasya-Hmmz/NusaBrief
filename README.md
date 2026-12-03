@@ -1,22 +1,42 @@
-# RYUWI Data — Live Multi-Asset Market Data & Analytics Dashboard
+# RYUWI Market Brief
 
-An accurate, eye-friendly market data hub for **Crypto**, **Global & IDX Stocks**, and **Forex**, crafted by **Rasya**.
+Dashboard berita dan pusat informasi pasar terupdate untuk **Saham Indonesia (IDX)**, **Saham Global**, dan **Forex** — dirancang agar mudah dipahami oleh pembaca umum maupun investor aktif.
 
-## Key Capabilities
-- **Verified Multi-Source Feeds**: Real-time Binance Spot WebSocket for Crypto (`BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`), live Yahoo Finance feeds for US & IDX Stocks (`NVDA`, `AAPL`, `TSLA`, `BBCA`, `BBRI`, `TLKM`), and live FX rates (`USD/IDR`, `EUR/USD`, `GBP/USD`, `USD/JPY`) with feed health tracking and graceful snapshot fallbacks.
-- **Sector Breakdown & Market Overview**: Live performance comparison across Crypto, Equities, and Forex, market breadth, USD/IDR benchmark, and 1-click **CSV / JSON dataset export**.
-- **Sortable Multi-Asset Data Table**: Filter by asset class, gainers/losers, or favorites; sort by price, 24h change, volume, intraday swing, or day range position.
-- **Asset Deep-Dive Analytics & Historical OHLCV**: Interactive candlestick/area chart (`15m / 1h / 4h / 1d`, `MA7 / MA25`), quantitative statistics (`RSI 14`, `MACD`, `EMA 20/50`, `ATR 14`, `Bollinger %B`, `Pivot S/R`), and exportable historical OHLCV table in WIB (`UTC+7`).
-- **Live FX & Crypto Cross-Rate Converter**: Instant live conversion and cross-rate matrix across `IDR`, `USD`, `EUR`, `GBP`, `JPY`, `BTC`, and `ETH`, plus global exchange session hours in WIB.
+Crafted by **Rasya**.
 
-## Run Locally
+---
+
+## Fitur Utama
+
+- **Ringkasan Pasar Hari Ini (Bahasa Indonesia Natural)** — Menerjemahkan pergerakan live **IHSG**, **S&P 500**, **USD/IDR**, **DXY**, dan **Emas Dunia (XAU/USD)** menjadi ringkasan singkat lengkap dengan indikator mood pasar.
+- **Aggregator Berita Live Terkurasi (`/api/news`)** — Mengumpulkan RSS resmi secara paralel dari **CNBC Indonesia**, **Antara Ekonomi**, **Google News ID**, **Yahoo Finance**, **MarketWatch**, **FXStreet**, dan **Google News FX** dengan sanitasi HTML aman, validasi URL `http/https`, deduplikasi otomatis, dan waktu rilis dalam **WIB**.
+- **Klasifikasi Kategori, Topik & Bahasa** — Filter cepat untuk `Saham Indonesia (IDX)`, `Saham Global`, `Forex & Rupiah`, dan `Tersimpan`, lengkap dengan filter bahasa (`ID` / `EN`), tag topik (`Bank Sentral`, `Emiten`, `Rupiah & FX`, `Makro`, `Komoditas`, `Pasar Global`), dan pencarian instan.
+- **Panel Baca Cepat (Reader Drawer)** — Klik berita mana saja untuk membaca ringkasan, melihat langsung pergerakan harga aset terkait berita tersebut, menyimpan bookmark, lalu lanjut ke artikel asli di situs penerbit.
+- **Agenda Ekonomi Penting & Kamus Istilah Pasar** — Daftar katalis makro utama (*BI Rate, US CPI, FOMC The Fed, US NFP, BPS*) lengkap dengan penjelasan *kenapa itu penting*, plus **Kamus Pasar** berisi 14 istilah kunci dan tombol tooltip `?` di indikator acuan.
+- **Data Saham & Forex + Konverter Kurs WIB** — Direktori 20 instrumen (Indeks & Emas, 5 blue-chip IDX, 5 mega-cap US, 5 pasangan Forex utama) dengan grafik area bersih, tabel riwayat harga, konverter kurs live (`USD, IDR, EUR, GBP, JPY, AUD`), matriks cross-rate, dan status jam buka bursa dunia dalam **WIB**.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4, Lucide Icons
+- **Data & Feeds:** Server-side RSS/Atom XML parser (zero paid API keys), Yahoo Finance & Open ER FX APIs
+- **Testing:** Vitest (`tests/news-brief.test.ts`, `tests/trading-math.test.ts`)
+
+---
+
+## Menjalankan Secara Lokal
+
 ```bash
 npm install
 npm run dev
 ```
-Open [http://localhost:4002](http://localhost:4002).
 
-## Verification
+Buka [http://localhost:4002](http://localhost:4002).
+
+## Verifikasi
+
 ```bash
 npm test
 npm run typecheck
@@ -24,4 +44,5 @@ npm run build
 ```
 
 ---
-*Market data and statistical indicators are provided for informational and educational purposes only. Not financial advice.*
+
+*Seluruh berita dan data pasar disajikan untuk tujuan informasi dan edukasi. Bukan nasihat keuangan atau ajakan transaksi.*
