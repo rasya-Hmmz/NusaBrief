@@ -10,14 +10,16 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import type { Candle, MarketAsset, Timeframe } from '@/lib/types';
+import type { Candle, MarketAsset, MarketSentiment, Timeframe } from '@/lib/types';
+import { MacroBenchmarksBar } from './MacroBenchmarksBar';
 import { SectorOverviewCards } from './SectorOverviewCards';
+import { MarketDataTable } from './MarketDataTable';
 import { AssetAnalyticsView } from './AssetAnalyticsView';
 import { CrossRatesView } from './CrossRatesView';
-import { MarketScreenerTable } from '@/components/terminal/MarketScreenerTable';
 
 interface DashboardClientProps {
   initialAssets: MarketAsset[];
+  initialSentiment: MarketSentiment;
   initialCandles: Candle[];
   initialCandleSource: string;
 }
@@ -27,9 +29,9 @@ type DashboardView = 'overview' | 'analytics' | 'rates';
 const FAVORITES_KEY = 'ryuwi_data_favorites_v1';
 
 const NAV_TABS: Array<{ id: DashboardView; label: string; icon: typeof LayoutDashboard }> = [
-  { id: 'overview', label: 'Market Overview', icon: LayoutDashboard },
-  { id: 'analytics', label: 'Asset Analytics', icon: BarChart3 },
-  { id: 'rates', label: 'FX & Cross-Rates', icon: Globe2 },
+  { id: 'overview', label: 'Ringkasan Pasar', icon: LayoutDashboard },
+  { id: 'analytics', label: 'Riwayat & Statistik', icon: BarChart3 },
+  { id: 'rates', label: 'Kurs & Jadwal Bursa', icon: Globe2 },
 ];
 
 function formatWibClock(date: Date): string {
@@ -46,20 +48,25 @@ function formatWibClock(date: Date): string {
 
 export function DashboardClient({
   initialAssets,
+  initialSentiment,
   initialCandles,
   initialCandleSource,
 }: DashboardClientProps) {
   const [activeView, setActiveView] = useState<DashboardView>('overview');
   const [assets, setAssets] = useState<MarketAsset[]>(initialAssets);
-  const [selectedSymbol, setSelectedSymbol] = useState<string>(
-    initialAssets[0]?.symbol ?? 'BTCUSDT'
-  );
+  const [selectedSymbol, setSelectedSymbol] = useState<string>('BTCUSDT');
   const [timeframe, setTimeframe] = useState<Timeframe>('1h');
   const [candles, setCandles] = useState<Candle[]>(initialCandles);
   const [candleSource, setCandleSource] = useState<string>(initialCandleSource);
   const [chartLoading, setChartLoading] = useState(false);
 
-  const [favorites, setFavorites] = useState<string[]>(['BTCUSDT', 'NVDA', 'BBCA.JK', 'USDIDR']);
+  const [favorites, setFavorites] = useState<string[]>([
+    'IHSG',
+    'XAUUSD',
+    'BTCUSDT',
+    'BBCA.JK',
+    'USDIDR',
+  ]);
   const [wsConnected, setWsConnected] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>('Live');
@@ -77,7 +84,7 @@ export function DashboardClient({
         if (Array.isArray(parsed)) setFavorites(parsed);
       }
     } catch {
-      // Ignore storage errors
+      // Ignore
     }
   }, []);
 
@@ -150,6 +157,7 @@ export function DashboardClient({
                 high24h: Number.isFinite(highPrice) && highPrice > 0 ? highPrice : item.high24h,
                 low24h: Number.isFinite(lowPrice) && lowPrice > 0 ? lowPrice : item.low24h,
                 volume24h: Number.isFinite(quoteVol) && quoteVol > 0 ? quoteVol : item.volume24h,
+                dataSource: 'Binance Spot',
                 isLive: true,
                 updatedAt: new Date().toISOString(),
               };
@@ -171,14 +179,13 @@ export function DashboardClient({
 
           setLastUpdatedLabel(formatWibClock(new Date()));
         } catch {
-          // Ignore malformed frame
+          // Ignore
         }
       };
 
       ws.onerror = () => {
         if (!isDisposed) setWsConnected(false);
       };
-
       ws.onclose = () => {
         if (!isDisposed) setWsConnected(false);
       };
@@ -284,11 +291,10 @@ export function DashboardClient({
   if (!activeAsset) return null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0E14] text-[#E6ECF5]">
-      {/* Clean Top Dashboard Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-400/10 bg-[#0B0E14]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {/* Brand */}
+    <div className="flex min-h-screen flex-col bg-[#0F141C] text-[#E6ECF5]">
+      {/* Clean Financial Data Portal Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-400/10 bg-[#0F141C]/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-400/10 text-sky-300">
               <Database className="h-4 w-4" />
@@ -296,22 +302,21 @@ export function DashboardClient({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-semibold tracking-tight text-slate-100 sm:text-base">
-                  RYUWI Data
+                  RYUWI Market Data
                 </h1>
                 <span className="hidden rounded-md border border-slate-400/15 bg-slate-800/70 px-1.5 py-0.5 font-mono text-[10px] text-slate-300 sm:inline">
-                  MARKET DATA HUB
+                  DATA HUB
                 </span>
               </div>
-              <p className="hidden text-[11px] text-slate-500 sm:block">
-                Verified Live Crypto · US &amp; IDX Equities · Foreign Exchange
+              <p className="hidden text-[11px] text-slate-400 sm:block">
+                Pusat Data Makro, Saham IDX &amp; US, Crypto, dan Kurs Forex
               </p>
             </div>
           </div>
 
-          {/* Primary Dashboard Navigation */}
           <nav
-            aria-label="Dashboard views"
-            className="order-3 flex w-full items-center gap-1 rounded-xl border border-slate-400/10 bg-[#111622] p-1 sm:order-2 sm:w-auto"
+            aria-label="Navigasi dashboard"
+            className="order-3 flex w-full items-center gap-1 rounded-xl border border-slate-400/10 bg-[#151C28] p-1 sm:order-2 sm:w-auto"
           >
             {NAV_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -334,7 +339,6 @@ export function DashboardClient({
             })}
           </nav>
 
-          {/* Feed Status & Refresh */}
           <div className="order-2 flex items-center gap-2 sm:order-3">
             <div
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] ${
@@ -347,12 +351,12 @@ export function DashboardClient({
                 <>
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   <Wifi className="h-3 w-3" />
-                  <span className="hidden md:inline">LIVE STREAM</span>
+                  <span className="hidden md:inline">LIVE DATA</span>
                 </>
               ) : (
                 <>
                   <WifiOff className="h-3 w-3" />
-                  <span className="hidden md:inline">REST SYNC</span>
+                  <span className="hidden md:inline">AUTO SYNC</span>
                 </>
               )}
             </div>
@@ -361,26 +365,31 @@ export function DashboardClient({
               type="button"
               onClick={() => void refreshOverview()}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/15 bg-[#111622] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-400/30 hover:text-slate-100 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/15 bg-[#151C28] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-400/30 hover:text-slate-100 disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-sky-400' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">Perbarui</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main View Container */}
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-4 sm:p-6">
+      {/* Main Content */}
+      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 p-4 sm:p-6">
         {activeView === 'overview' && (
           <>
+            <MacroBenchmarksBar
+              assets={assets}
+              sentiment={initialSentiment}
+              onSelectAsset={handleInspectAsset}
+            />
             <SectorOverviewCards
               assets={assets}
               wsConnected={wsConnected}
               lastUpdatedLabel={lastUpdatedLabel}
               onSelectAsset={handleInspectAsset}
             />
-            <MarketScreenerTable
+            <MarketDataTable
               assets={assets}
               selectedSymbol={activeAsset.symbol}
               favorites={favorites}
@@ -409,14 +418,13 @@ export function DashboardClient({
         {activeView === 'rates' && <CrossRatesView assets={assets} />}
       </main>
 
-      {/* Clean Footer */}
-      <footer className="border-t border-slate-400/10 bg-[#0B0E14]">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 py-3.5 text-center text-[11px] text-slate-500 sm:flex-row sm:px-6 sm:text-left">
+      <footer className="border-t border-slate-400/10 bg-[#0F141C]">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-4 text-center text-[11px] text-slate-500 sm:flex-row sm:px-6 sm:text-left">
           <p>
-            Market data and statistical indicators are provided for informational and educational
-            purposes only. Not financial advice.
+            Seluruh data pasar &amp; statistik disediakan untuk tujuan informasi dan referensi.
+            Bukan merupakan nasihat keuangan atau ajakan transaksi.
           </p>
-          <p className="font-mono text-slate-400">RYUWI Data · Crafted by Rasya</p>
+          <p className="font-mono text-slate-400">RYUWI Market Data · Crafted by Rasya</p>
         </div>
       </footer>
     </div>

@@ -1,18 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b0e14;
-  --bg-surface: #111622;
-  --bg-elevated: #161d2d;
+  --bg-canvas: #0f141c;
+  --bg-surface: #151c28;
+  --bg-elevated: #1a2232;
   --border-subtle: rgba(148, 163, 184, 0.12);
-  --border-strong: rgba(148, 163, 184, 0.22);
   --text-primary: #e6ecf5;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --bull: #22c58b;
-  --bear: #f05252;
+  --bull: #10b981;
+  --bear: #ef4444;
   --accent: #38bdf8;
-  --amber: #f59e0b;
 }
 
 @theme inline {
@@ -38,22 +36,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.data-card,
 .terminal-panel {
-  background: rgba(17, 22, 34, 0.88);
+  background: rgba(21, 28, 40, 0.92);
   border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
 }
 
+.data-input,
 .terminal-input {
-  background: rgba(11, 14, 20, 0.85);
+  background: rgba(13, 17, 25, 0.9);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
+.data-input:focus,
 .terminal-input:focus {
   outline: none;
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: rgba(56, 189, 248, 0.5);
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.12);
 }
 
@@ -63,16 +64,15 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #0d121c inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #0d1119 inset !important;
   -webkit-text-fill-color: #e6ecf5 !important;
   caret-color: #e6ecf5;
   transition: background-color 9999s ease-in-out 0s;
 }
 
-/* Subtle live WebSocket tick flashes */
 @keyframes tickFlashUp {
   0% {
-    background-color: rgba(34, 197, 139, 0.22);
+    background-color: rgba(16, 185, 129, 0.18);
   }
   100% {
     background-color: transparent;
@@ -81,7 +81,7 @@ select:-webkit-autofill {
 
 @keyframes tickFlashDown {
   0% {
-    background-color: rgba(240, 82, 82, 0.22);
+    background-color: rgba(239, 68, 68, 0.18);
   }
   100% {
     background-color: transparent;
@@ -96,7 +96,6 @@ select:-webkit-autofill {
   animation: tickFlashDown 650ms ease-out;
 }
 
-/* Clean minimal dark scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

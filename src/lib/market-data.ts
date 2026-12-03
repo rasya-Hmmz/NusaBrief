@@ -1,4 +1,4 @@
-import type { AssetCategory, Candle, MarketAsset, Timeframe } from './types';
+import type { AssetCategory, Candle, MarketAsset, MarketSentiment, Timeframe } from './types';
 
 interface AssetDefinition {
   symbol: string;
@@ -15,6 +15,56 @@ interface AssetDefinition {
 }
 
 export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
+  // Macro Benchmarks & Commodities (Yahoo Finance)
+  {
+    symbol: 'IHSG',
+    displaySymbol: 'IHSG',
+    name: 'IDX Composite Index',
+    category: 'macro',
+    exchange: 'IDX',
+    quoteCurrency: 'PTS',
+    yahooSymbol: '^JKSE',
+    fallbackPrice: 7248.6,
+    fallbackChange: 0.42,
+    fallbackVolume: 0,
+  },
+  {
+    symbol: 'SPX',
+    displaySymbol: 'S&P 500',
+    name: 'S&P 500 Index',
+    category: 'macro',
+    exchange: 'US Index',
+    quoteCurrency: 'PTS',
+    yahooSymbol: '^GSPC',
+    fallbackPrice: 5985.4,
+    fallbackChange: 0.56,
+    fallbackVolume: 0,
+  },
+  {
+    symbol: 'DXY',
+    displaySymbol: 'DXY',
+    name: 'US Dollar Index',
+    category: 'macro',
+    exchange: 'ICE',
+    quoteCurrency: 'PTS',
+    yahooSymbol: 'DX-Y.NYB',
+    fallbackPrice: 106.35,
+    fallbackChange: -0.14,
+    fallbackVolume: 0,
+  },
+  {
+    symbol: 'XAUUSD',
+    displaySymbol: 'GOLD',
+    name: 'Gold Spot (XAU/USD)',
+    category: 'macro',
+    exchange: 'COMEX',
+    quoteCurrency: 'USD',
+    yahooSymbol: 'GC=F',
+    fallbackPrice: 2648.5,
+    fallbackChange: 0.68,
+    fallbackVolume: 0,
+  },
+
   // Crypto (Live Binance WebSocket + REST)
   {
     symbol: 'BTCUSDT',
@@ -354,12 +404,28 @@ export async function getMarketOverview(): Promise<{
     }
 
     const price = live?.price ?? def.fallbackPrice;
+    const dataSource =
+      def.category === 'crypto'
+        ? live?.isLive
+          ? 'Binance Spot'
+          : 'Binance Snapshot'
+        : def.category === 'forex'
+          ? live?.isLive
+            ? yahooMap.has(def.symbol)
+              ? 'Yahoo Finance FX'
+              : 'Open ER FX'
+            : 'FX Reference'
+          : live?.isLive
+            ? 'Yahoo Finance'
+            : 'Market Snapshot';
+
     return {
       symbol: def.symbol,
       displaySymbol: def.displaySymbol,
       name: def.name,
       category: def.category,
       exchange: def.exchange,
+      dataSource,
       quoteCurrency: def.quoteCurrency,
       binanceStream: def.binanceStream,
       yahooSymbol: def.yahooSymbol,
@@ -486,5 +552,73 @@ export async function getMarketCandles(
   return {
     candles: generateSyntheticCandles(def.fallbackPrice, timeframe, 60),
     isLive: false,
+  };
+}
+
+let cachedSentiment: { data: MarketSentiment; fetchedAt: number } | null = null;
+
+export async function getMarketSentiment(): Promise<MarketSentiment> {
+  const now = Date.now();
+  if (cachedSentiment && now - cachedSentiment.fetchedAt < 15 * 60_000) {
+    return cachedSentiment.data;
+  }
+
+  try {
+    const res = await fetchWithTimeout('https://api.alternative.me/fng/?limit=7', 4000);
+    if (res.ok) {
+      const json = (await res.json()) as {
+        data?: Array<{
+          value: string;
+          value_classification: string;
+          timestamp: string;
+        }>;
+      };
+      const rows = json?.data ?? [];
+      if (rows.length > 0) {
+        const latest = rows[0];
+        const prev = rows[1] ?? latest;
+        const weekAgo = rows[rows.length - 1] ?? latest;
+        const data: MarketSentiment = {
+          value: Number(latest.value),
+          classification: latest.value_classification,
+          previousValue: Number(prev.value),
+          weekAgoValue: Number(weekAgo.value),
+          history: rows
+            .slice()
+            .reverse()
+            .map((r) => ({
+              value: Number(r.value),
+              classification: r.value_classification,
+              timestamp: new Date(Number(r.timestamp) * 1000).toISOString(),
+            })),
+          source: 'Alternative.me F&G',
+          isLive: true,
+          updatedAt: new Date().toISOString(),
+        };
+        cachedSentiment = { data, fetchedAt: now };
+        return data;
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+
+  return {
+    value: 56,
+    classification: 'Greed',
+    previousValue: 54,
+    weekAgoValue: 51,
+    history: [
+      { value: 51, classification: 'Neutral', timestamp: new Date(now - 6 * 86400_000).toISOString() },
+      { value: 52, classification: 'Neutral', timestamp: new Date(now - 5 * 86400_000).toISOString() },
+      { value: 50, classification: 'Neutral', timestamp: new Date(now - 4 * 86400_000).toISOString() },
+      { value: 53, classification: 'Neutral', timestamp: new Date(now - 3 * 86400_000).toISOString() },
+      { value: 55, classification: 'Greed', timestamp: new Date(now - 2 * 86400_000).toISOString() },
+      { value: 54, classification: 'Neutral', timestamp: new Date(now - 1 * 86400_000).toISOString() },
+      { value: 56, classification: 'Greed', timestamp: new Date(now).toISOString() },
+    ],
+    source: 'Sentiment Reference',
+    isLive: false,
+    updatedAt: new Date().toISOString(),
   };
 }

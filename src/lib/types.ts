@@ -1,4 +1,4 @@
-export type AssetCategory = 'crypto' | 'stocks' | 'forex';
+export type AssetCategory = 'macro' | 'crypto' | 'stocks' | 'forex';
 
 export type Timeframe = '15m' | '1h' | '4h' | '1d';
 
@@ -8,6 +8,7 @@ export interface MarketAsset {
   name: string;
   category: AssetCategory;
   exchange: string;
+  dataSource: string;
   price: number;
   changePercent: number;
   high24h: number;
@@ -27,6 +28,17 @@ export interface Candle {
   low: number;
   close: number;
   volume: number;
+}
+
+export interface MarketSentiment {
+  value: number; // 0-100
+  classification: string;
+  previousValue: number;
+  weekAgoValue: number;
+  history: Array<{ value: number; classification: string; timestamp: string }>;
+  source: string;
+  isLive: boolean;
+  updatedAt: string;
 }
 
 export interface PriceAlert {

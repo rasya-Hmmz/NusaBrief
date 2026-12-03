@@ -99,6 +99,13 @@ export function formatAssetPrice(
     return `Rp ${Math.round(price).toLocaleString('en-US')}`;
   }
 
+  if (quoteCurrency === 'PTS') {
+    return price.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
   if (category === 'forex') {
     if (price >= 100) return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return price.toFixed(4);
