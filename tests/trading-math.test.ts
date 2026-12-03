@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculatePositionRisk,
   computeMovingAverage,
+  computeTechnicalSummary,
   formatAssetPrice,
 } from '@/lib/trading-math';
 import type { Candle } from '@/lib/types';
@@ -69,5 +70,31 @@ describe('Trading math utilities', () => {
     expect(formatAssetPrice(1.08425, 'forex', 'USD')).toBe('1.0842');
     expect(formatAssetPrice(95420.5, 'crypto', 'USD')).toBe('$95,420.50');
     expect(formatAssetPrice(0.1842, 'crypto', 'USD')).toBe('$0.1842');
+  });
+
+  it('computes RSI, MACD, EMA trend, ATR, Bollinger, and Pivot S/R from candles', () => {
+    const uptrendCandles: Candle[] = Array.from({ length: 40 }, (_, i) => {
+      const base = 100 + i * 1.5;
+      return {
+        time: i * 3_600_000,
+        open: base - 0.5,
+        high: base + 1.2,
+        low: base - 1.0,
+        close: base,
+        volume: 1000 + i * 25,
+      };
+    });
+
+    const summary = computeTechnicalSummary(uptrendCandles);
+    expect(summary).not.toBeNull();
+    if (!summary) return;
+
+    expect(summary.rsi14).toBeGreaterThan(70);
+    expect(summary.ema20).toBeGreaterThan(summary.ema50);
+    expect(summary.emaTrend).toBe('Bullish');
+    expect(summary.macd.bias).toBe('Bullish');
+    expect(summary.atr14).toBeGreaterThan(0);
+    expect(summary.pivots.r1).toBeGreaterThan(summary.pivots.pivot);
+    expect(summary.pivots.s1).toBeLessThan(summary.pivots.pivot);
   });
 });

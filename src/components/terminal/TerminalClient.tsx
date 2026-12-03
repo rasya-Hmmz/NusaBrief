@@ -6,19 +6,26 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   BellRing,
+  Coins,
+  DollarSign,
   RefreshCw,
-  Search,
   Star,
-  TrendingDown,
   TrendingUp,
   Wifi,
   WifiOff,
   X,
 } from 'lucide-react';
-import type { AssetCategory, Candle, MarketAsset, PriceAlert, Timeframe } from '@/lib/types';
-import { formatAssetPrice, formatCompactNumber } from '@/lib/trading-math';
+import type { Candle, MarketAsset, PriceAlert, Timeframe } from '@/lib/types';
+import {
+  computeTechnicalSummary,
+  formatAssetPrice,
+  formatCompactNumber,
+} from '@/lib/trading-math';
 import { MarketChart } from './MarketChart';
+import { TechnicalDataMatrix } from './TechnicalDataMatrix';
+import { OrderBookPanel } from './OrderBookPanel';
 import { TraderToolsPanel } from './TraderToolsPanel';
+import { MarketScreenerTable } from './MarketScreenerTable';
 
 interface TerminalClientProps {
   initialAssets: MarketAsset[];
@@ -26,18 +33,8 @@ interface TerminalClientProps {
   initialCandleSource: string;
 }
 
-type FilterCategory = 'all' | AssetCategory | 'starred';
-
 const FAVORITES_KEY = 'ryuwi_terminal_favorites_v1';
 const ALERTS_KEY = 'ryuwi_terminal_alerts_v1';
-
-const CATEGORY_TABS: Array<{ id: FilterCategory; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'crypto', label: 'Crypto' },
-  { id: 'stocks', label: 'Stocks' },
-  { id: 'forex', label: 'Forex' },
-  { id: 'starred', label: '★' },
-];
 
 export function TerminalClient({
   initialAssets,
@@ -53,8 +50,6 @@ export function TerminalClient({
   const [candleSource, setCandleSource] = useState<string>(initialCandleSource);
   const [chartLoading, setChartLoading] = useState(false);
 
-  const [categoryFilter, setCategoryFilter] = useState<FilterCategory>('all');
-  const [searchQuery, setSearchQuery] = useState('');
   const [favorites, setFavorites] = useState<string[]>(['BTCUSDT', 'NVDA', 'BBCA.JK', 'USDIDR']);
   const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -201,7 +196,6 @@ export function TerminalClient({
             })
           );
 
-          // Update latest candle live if user is viewing this crypto asset
           if (selectedSymbolRef.current === sym) {
             setCandles((prev) => {
               if (prev.length === 0) return prev;
@@ -253,7 +247,6 @@ export function TerminalClient({
         const bySym = new Map(prev.map((a) => [a.symbol, a]));
         return json.assets!.map((fresh) => {
           const existing = bySym.get(fresh.symbol);
-          // Keep live WS crypto price if WS is connected
           if (wsConnected && fresh.category === 'crypto' && existing) {
             return existing;
           }
@@ -275,7 +268,6 @@ export function TerminalClient({
     return () => window.clearInterval(id);
   }, [refreshOverview]);
 
-  // Fetch candles when selectedSymbol or timeframe changes
   const fetchCandlesFor = useCallback(async (symbol: string, tf: Timeframe) => {
     setChartLoading(true);
     try {
@@ -300,6 +292,9 @@ export function TerminalClient({
     if (symbol === selectedSymbol) return;
     setSelectedSymbol(symbol);
     void fetchCandlesFor(symbol, timeframe);
+    if (typeof window !== 'undefined' && window.scrollY > 420) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleTimeframeChange = (tf: Timeframe) => {
@@ -321,35 +316,28 @@ export function TerminalClient({
     [assets, selectedSymbol]
   );
 
-  const filteredAssets = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return assets.filter((item) => {
-      if (categoryFilter === 'starred' && !favorites.includes(item.symbol)) return false;
-      if (
-        categoryFilter !== 'all' &&
-        categoryFilter !== 'starred' &&
-        item.category !== categoryFilter
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        item.displaySymbol.toLowerCase().includes(q) ||
-        item.name.toLowerCase().includes(q) ||
-        item.exchange.toLowerCase().includes(q)
-      );
-    });
-  }, [assets, categoryFilter, favorites, searchQuery]);
+  const technicalSummary = useMemo(() => computeTechnicalSummary(candles), [candles]);
 
-  const marketBreadth = useMemo(() => {
+  const macroStats = useMemo(() => {
     const gainers = assets.filter((a) => a.changePercent > 0).length;
     const losers = assets.filter((a) => a.changePercent < 0).length;
-    const sorted = [...assets].sort((a, b) => b.changePercent - a.changePercent);
+    const cryptoAssets = assets.filter((a) => a.category === 'crypto');
+    const avgCryptoPct =
+      cryptoAssets.length > 0
+        ? cryptoAssets.reduce((sum, a) => sum + a.changePercent, 0) / cryptoAssets.length
+        : 0;
+    const usdIdr = assets.find((a) => a.symbol === 'USDIDR');
+    const topMover = [...assets].sort(
+      (a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent)
+    )[0];
+
     return {
       gainers,
       losers,
-      topGainer: sorted[0],
-      topLoser: sorted[sorted.length - 1],
+      bullRatio: assets.length > 0 ? Math.round((gainers / assets.length) * 100) : 50,
+      avgCryptoPct,
+      usdIdr,
+      topMover,
     };
   }, [assets]);
 
@@ -420,18 +408,17 @@ export function TerminalClient({
                 <h1 className="text-sm font-semibold tracking-tight text-slate-100 sm:text-base">
                   RYUWI Terminal
                 </h1>
-                <span className="hidden rounded-md border border-slate-400/15 bg-slate-800/60 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline">
-                  MULTI-ASSET
+                <span className="hidden rounded-md border border-sky-400/20 bg-sky-400/10 px-1.5 py-0.5 font-mono text-[10px] text-sky-300 sm:inline">
+                  QUANT DATA
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-500 sm:block">
-                Crypto · Global &amp; IDX Stocks · Forex
+                Actionable Multi-Asset Market Data · Crypto · US/IDX Stocks · Forex
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* Connection Status Pill */}
             <div
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] ${
                 wsConnected
@@ -500,322 +487,265 @@ export function TerminalClient({
         </div>
       </header>
 
-      {/* Main 3-Column Terminal Workspace */}
-      <main className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-12">
-        {/* LEFT COLUMN: Multi-Asset Watchlist */}
-        <section className="terminal-panel flex flex-col rounded-2xl p-3.5 lg:col-span-3">
-          <div className="flex items-center justify-between gap-2 pb-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Market Watchlist
-            </h2>
-            <span className="font-mono text-[11px] text-slate-500">
-              {filteredAssets.length} / {assets.length}
-            </span>
+      {/* Main Data-First Content */}
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 p-4 sm:p-6">
+        {/* ROW 1: Executive Multi-Asset Data Summary Strip */}
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="terminal-panel rounded-2xl p-3.5">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Market Breadth (16 Assets)</span>
+              <Activity className="h-3.5 w-3.5 text-sky-400" />
+            </div>
+            <div className="mt-1.5 flex items-baseline gap-2 font-mono tabular-nums">
+              <span className="text-lg font-bold text-emerald-400">{macroStats.gainers} Up</span>
+              <span className="text-xs text-slate-600">/</span>
+              <span className="text-lg font-bold text-rose-400">{macroStats.losers} Down</span>
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-rose-500/35">
+              <div
+                className="h-full bg-emerald-400 transition-all"
+                style={{ width: `${macroStats.bullRatio}%` }}
+              />
+            </div>
           </div>
 
-          {/* Search */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search BTC, NVDA, BBCA, USD/IDR..."
-              className="terminal-input w-full rounded-xl py-2 pl-8 pr-3 text-xs placeholder:text-slate-500"
+          <div className="terminal-panel rounded-2xl p-3.5">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Crypto Basket Avg (24h)</span>
+              <Coins className="h-3.5 w-3.5 text-amber-400" />
+            </div>
+            <div
+              className={`mt-1.5 font-mono text-lg font-bold tabular-nums ${
+                macroStats.avgCryptoPct >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              }`}
+            >
+              {macroStats.avgCryptoPct >= 0 ? '+' : ''}
+              {macroStats.avgCryptoPct.toFixed(2)}%
+            </div>
+            <p className="mt-1 text-[11px] text-slate-500">
+              Equal-weighted across 6 live pairs
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => macroStats.usdIdr && handleSelectAsset(macroStats.usdIdr.symbol)}
+            className="terminal-panel rounded-2xl p-3.5 text-left transition hover:border-sky-400/30"
+          >
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>USD / IDR Spot Rate</span>
+              <DollarSign className="h-3.5 w-3.5 text-emerald-400" />
+            </div>
+            <div className="mt-1.5 font-mono text-lg font-bold text-slate-100 tabular-nums">
+              {macroStats.usdIdr
+                ? formatAssetPrice(
+                    macroStats.usdIdr.price,
+                    macroStats.usdIdr.category,
+                    macroStats.usdIdr.quoteCurrency
+                  )
+                : '—'}
+            </div>
+            <p className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums">
+              {macroStats.usdIdr
+                ? `${macroStats.usdIdr.changePercent >= 0 ? '+' : ''}${macroStats.usdIdr.changePercent.toFixed(2)}% (24h)`
+                : 'FX Benchmark'}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => macroStats.topMover && handleSelectAsset(macroStats.topMover.symbol)}
+            className="terminal-panel rounded-2xl p-3.5 text-left transition hover:border-sky-400/30"
+          >
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Highest Volatility Mover</span>
+              <TrendingUp className="h-3.5 w-3.5 text-sky-400" />
+            </div>
+            {macroStats.topMover ? (
+              <>
+                <div className="mt-1.5 flex items-baseline gap-2 font-mono tabular-nums">
+                  <span className="text-lg font-bold text-slate-100">
+                    {macroStats.topMover.displaySymbol}
+                  </span>
+                  <span
+                    className={`text-sm font-semibold ${
+                      macroStats.topMover.changePercent >= 0
+                        ? 'text-emerald-400'
+                        : 'text-rose-400'
+                    }`}
+                  >
+                    {macroStats.topMover.changePercent >= 0 ? '+' : ''}
+                    {macroStats.topMover.changePercent.toFixed(2)}%
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Click to inspect technical matrix
+                </p>
+              </>
+            ) : (
+              <div className="mt-1.5 font-mono text-lg font-bold text-slate-400">—</div>
+            )}
+          </button>
+        </section>
+
+        {/* ROW 2: Deep Quantitative Workspace (Left 8 cols) + Order Book & Risk Tools (Right 4 cols) */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* LEFT 8 COLS: Active Asset Header + Technical Indicator Matrix + Chart */}
+          <div className="flex flex-col gap-4 lg:col-span-8">
+            {/* Active Asset Header Card */}
+            <section className="terminal-panel rounded-2xl p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-mono text-xl font-bold tracking-tight text-slate-100 sm:text-2xl">
+                      {activeAsset.displaySymbol}
+                    </h2>
+                    <span className="rounded-md border border-slate-400/15 bg-[#0B0E14] px-2 py-0.5 font-mono text-[11px] uppercase text-slate-400">
+                      {activeAsset.exchange}
+                    </span>
+                    <span className="rounded-md border border-sky-400/20 bg-sky-400/10 px-2 py-0.5 font-mono text-[10px] uppercase text-sky-300">
+                      {activeAsset.category}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(activeAsset.symbol)}
+                      aria-label="Star active asset"
+                      className="rounded-lg border border-slate-400/15 bg-[#0B0E14] p-1 text-slate-400 transition hover:text-amber-400"
+                    >
+                      <Star
+                        className={`h-3.5 w-3.5 ${
+                          favorites.includes(activeAsset.symbol)
+                            ? 'fill-amber-400 text-amber-400'
+                            : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-400">{activeAsset.name}</p>
+                </div>
+
+                <div className="text-left sm:text-right">
+                  <div className="font-mono text-2xl font-bold tracking-tight text-slate-50 tabular-nums sm:text-3xl">
+                    {formatAssetPrice(
+                      activeAsset.price,
+                      activeAsset.category,
+                      activeAsset.quoteCurrency
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5 sm:justify-end">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                        activeAsset.changePercent >= 0
+                          ? 'bg-emerald-500/15 text-emerald-400'
+                          : 'bg-rose-500/15 text-rose-400'
+                      }`}
+                    >
+                      {activeAsset.changePercent >= 0 ? (
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      ) : (
+                        <ArrowDownRight className="h-3.5 w-3.5" />
+                      )}
+                      {activeAsset.changePercent >= 0 ? '+' : ''}
+                      {activeAsset.changePercent.toFixed(2)}%
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-500">24h</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 24h KPI Strip */}
+              <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-400/10 pt-4 sm:grid-cols-4">
+                <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
+                  <p className="text-[11px] text-slate-500">24h High</p>
+                  <p className="mt-0.5 font-mono text-xs font-semibold text-emerald-400 tabular-nums">
+                    {formatAssetPrice(
+                      activeAsset.high24h,
+                      activeAsset.category,
+                      activeAsset.quoteCurrency
+                    )}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
+                  <p className="text-[11px] text-slate-500">24h Low</p>
+                  <p className="mt-0.5 font-mono text-xs font-semibold text-rose-400 tabular-nums">
+                    {formatAssetPrice(
+                      activeAsset.low24h,
+                      activeAsset.category,
+                      activeAsset.quoteCurrency
+                    )}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
+                  <p className="text-[11px] text-slate-500">24h Volume</p>
+                  <p className="mt-0.5 font-mono text-xs font-semibold text-slate-200 tabular-nums">
+                    {formatCompactNumber(activeAsset.volume24h)}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Day Range</span>
+                    <span className="font-mono text-[10px] text-slate-400">
+                      {Math.round(dayRangeProgress)}%
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-sky-400 transition-all"
+                      style={{ width: `${dayRangeProgress}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Quantitative Technical Matrix & Support/Resistance Levels */}
+            <TechnicalDataMatrix
+              asset={activeAsset}
+              summary={technicalSummary}
+              timeframe={timeframe}
+            />
+
+            {/* Interactive Market Chart */}
+            <MarketChart
+              asset={activeAsset}
+              candles={candles}
+              timeframe={timeframe}
+              onTimeframeChange={handleTimeframeChange}
+              loading={chartLoading}
+              source={candleSource}
             />
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="mt-2.5 grid grid-cols-5 gap-1 rounded-xl bg-[#0B0E14] p-1">
-            {CATEGORY_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setCategoryFilter(tab.id)}
-                className={`rounded-lg py-1.5 text-[11px] font-medium transition ${
-                  categoryFilter === tab.id
-                    ? 'bg-[#161D2D] text-sky-300'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          {/* RIGHT 4 COLS: Live Order Book / Global Sessions + ATR Position Sizing & Alerts */}
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <OrderBookPanel asset={activeAsset} />
+            <TraderToolsPanel
+              asset={activeAsset}
+              atr14={technicalSummary?.atr14}
+              alerts={alerts}
+              onAddAlert={handleAddAlert}
+              onRemoveAlert={handleRemoveAlert}
+            />
           </div>
-
-          {/* Watchlist Rows */}
-          <div className="mt-3 flex max-h-[360px] flex-col gap-1 overflow-y-auto pr-0.5 lg:max-h-[560px]">
-            {filteredAssets.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-400/15 px-3 py-8 text-center text-xs text-slate-500">
-                No matching instruments found.
-              </div>
-            ) : (
-              filteredAssets.map((item) => {
-                const isSelected = item.symbol === activeAsset.symbol;
-                const isUp = item.changePercent >= 0;
-                const isStarred = favorites.includes(item.symbol);
-                const flash = tickFlash[item.symbol];
-
-                return (
-                  <div
-                    key={item.symbol}
-                    onClick={() => handleSelectAsset(item.symbol)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleSelectAsset(item.symbol);
-                      }
-                    }}
-                    className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition ${
-                      isSelected
-                        ? 'border-sky-400/35 bg-sky-400/[0.08]'
-                        : 'border-transparent hover:border-slate-400/15 hover:bg-[#161D2D]/60'
-                    } ${flash === 'up' ? 'tick-up' : flash === 'down' ? 'tick-down' : ''}`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <button
-                        type="button"
-                        aria-label={`Toggle favorite ${item.displaySymbol}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavorite(item.symbol);
-                        }}
-                        className="rounded p-0.5 text-slate-600 transition hover:text-amber-400"
-                      >
-                        <Star
-                          className={`h-3.5 w-3.5 ${
-                            isStarred ? 'fill-amber-400 text-amber-400' : ''
-                          }`}
-                        />
-                      </button>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate font-mono text-xs font-semibold text-slate-100">
-                            {item.displaySymbol}
-                          </span>
-                          <span className="rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[9px] uppercase text-slate-400">
-                            {item.exchange}
-                          </span>
-                        </div>
-                        <p className="truncate text-[11px] text-slate-500">{item.name}</p>
-                      </div>
-                    </div>
-
-                    <div className="shrink-0 text-right font-mono tabular-nums">
-                      <div className="text-xs font-semibold text-slate-100">
-                        {formatAssetPrice(item.price, item.category, item.quoteCurrency)}
-                      </div>
-                      <div
-                        className={`text-[11px] ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}
-                      >
-                        {isUp ? '+' : ''}
-                        {item.changePercent.toFixed(2)}%
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </section>
-
-        {/* CENTER COLUMN: Active Asset Header, Stats & Interactive Chart */}
-        <div className="flex flex-col gap-4 lg:col-span-6">
-          {/* Active Asset Header Card */}
-          <section className="terminal-panel rounded-2xl p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-mono text-xl font-bold tracking-tight text-slate-100 sm:text-2xl">
-                    {activeAsset.displaySymbol}
-                  </h2>
-                  <span className="rounded-md border border-slate-400/15 bg-[#0B0E14] px-2 py-0.5 font-mono text-[11px] uppercase text-slate-400">
-                    {activeAsset.exchange}
-                  </span>
-                  <span className="rounded-md border border-sky-400/20 bg-sky-400/10 px-2 py-0.5 font-mono text-[10px] uppercase text-sky-300">
-                    {activeAsset.category}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleFavorite(activeAsset.symbol)}
-                    aria-label="Star active asset"
-                    className="rounded-lg border border-slate-400/15 bg-[#0B0E14] p-1 text-slate-400 transition hover:text-amber-400"
-                  >
-                    <Star
-                      className={`h-3.5 w-3.5 ${
-                        favorites.includes(activeAsset.symbol)
-                          ? 'fill-amber-400 text-amber-400'
-                          : ''
-                      }`}
-                    />
-                  </button>
-                </div>
-                <p className="mt-1 text-xs text-slate-400">{activeAsset.name}</p>
-              </div>
-
-              <div className="text-left sm:text-right">
-                <div className="font-mono text-2xl font-bold tracking-tight text-slate-50 tabular-nums sm:text-3xl">
-                  {formatAssetPrice(
-                    activeAsset.price,
-                    activeAsset.category,
-                    activeAsset.quoteCurrency
-                  )}
-                </div>
-                <div className="mt-1 flex items-center gap-1.5 sm:justify-end">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
-                      activeAsset.changePercent >= 0
-                        ? 'bg-emerald-500/15 text-emerald-400'
-                        : 'bg-rose-500/15 text-rose-400'
-                    }`}
-                  >
-                    {activeAsset.changePercent >= 0 ? (
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    ) : (
-                      <ArrowDownRight className="h-3.5 w-3.5" />
-                    )}
-                    {activeAsset.changePercent >= 0 ? '+' : ''}
-                    {activeAsset.changePercent.toFixed(2)}%
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-500">24h</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 24h KPI Strip */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-400/10 pt-4 sm:grid-cols-4">
-              <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
-                <p className="text-[11px] text-slate-500">24h High</p>
-                <p className="mt-0.5 font-mono text-xs font-semibold text-emerald-400 tabular-nums">
-                  {formatAssetPrice(
-                    activeAsset.high24h,
-                    activeAsset.category,
-                    activeAsset.quoteCurrency
-                  )}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
-                <p className="text-[11px] text-slate-500">24h Low</p>
-                <p className="mt-0.5 font-mono text-xs font-semibold text-rose-400 tabular-nums">
-                  {formatAssetPrice(
-                    activeAsset.low24h,
-                    activeAsset.category,
-                    activeAsset.quoteCurrency
-                  )}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
-                <p className="text-[11px] text-slate-500">24h Volume</p>
-                <p className="mt-0.5 font-mono text-xs font-semibold text-slate-200 tabular-nums">
-                  {formatCompactNumber(activeAsset.volume24h)}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#0B0E14]/80 px-3 py-2">
-                <div className="flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Day Range</span>
-                  <span className="font-mono text-[10px] text-slate-400">
-                    {Math.round(dayRangeProgress)}%
-                  </span>
-                </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                  <div
-                    className="h-full rounded-full bg-sky-400 transition-all"
-                    style={{ width: `${dayRangeProgress}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Interactive Market Chart */}
-          <MarketChart
-            asset={activeAsset}
-            candles={candles}
-            timeframe={timeframe}
-            onTimeframeChange={handleTimeframeChange}
-            loading={chartLoading}
-            source={candleSource}
-          />
-
-          {/* Market Breadth & Movers Bar */}
-          <section className="terminal-panel grid grid-cols-1 gap-3 rounded-2xl p-4 sm:grid-cols-3">
-            <div className="flex items-center gap-3 rounded-xl bg-[#0B0E14]/75 px-3.5 py-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-400/10 text-sky-400">
-                <Activity className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-[11px] text-slate-500">Watchlist Breadth</p>
-                <p className="font-mono text-xs font-semibold tabular-nums">
-                  <span className="text-emerald-400">{marketBreadth.gainers} Up</span>
-                  <span className="mx-1.5 text-slate-600">/</span>
-                  <span className="text-rose-400">{marketBreadth.losers} Down</span>
-                </p>
-              </div>
-            </div>
-
-            {marketBreadth.topGainer && (
-              <button
-                type="button"
-                onClick={() => handleSelectAsset(marketBreadth.topGainer.symbol)}
-                className="flex items-center gap-3 rounded-xl bg-[#0B0E14]/75 px-3.5 py-2.5 text-left transition hover:ring-1 hover:ring-emerald-500/30"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-                  <TrendingUp className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] text-slate-500">Top Gainer</p>
-                  <p className="truncate font-mono text-xs font-semibold text-slate-100 tabular-nums">
-                    {marketBreadth.topGainer.displaySymbol}{' '}
-                    <span className="text-emerald-400">
-                      +{marketBreadth.topGainer.changePercent.toFixed(2)}%
-                    </span>
-                  </p>
-                </div>
-              </button>
-            )}
-
-            {marketBreadth.topLoser && (
-              <button
-                type="button"
-                onClick={() => handleSelectAsset(marketBreadth.topLoser.symbol)}
-                className="flex items-center gap-3 rounded-xl bg-[#0B0E14]/75 px-3.5 py-2.5 text-left transition hover:ring-1 hover:ring-rose-500/30"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400">
-                  <TrendingDown className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] text-slate-500">Top Loser</p>
-                  <p className="truncate font-mono text-xs font-semibold text-slate-100 tabular-nums">
-                    {marketBreadth.topLoser.displaySymbol}{' '}
-                    <span className="text-rose-400">
-                      {marketBreadth.topLoser.changePercent.toFixed(2)}%
-                    </span>
-                  </p>
-                </div>
-              </button>
-            )}
-          </section>
         </div>
 
-        {/* RIGHT COLUMN: Trader Tools (Risk/Reward Calculator + Price Alerts) */}
-        <div className="lg:col-span-3">
-          <TraderToolsPanel
-            asset={activeAsset}
-            alerts={alerts}
-            onAddAlert={handleAddAlert}
-            onRemoveAlert={handleRemoveAlert}
-          />
-        </div>
+        {/* ROW 3: Full-Width Sortable Multi-Asset Screener Data Table */}
+        <MarketScreenerTable
+          assets={assets}
+          selectedSymbol={activeAsset.symbol}
+          favorites={favorites}
+          tickFlash={tickFlash}
+          onSelectAsset={handleSelectAsset}
+          onToggleFavorite={toggleFavorite}
+        />
       </main>
 
       {/* Clean Informational Footer */}
       <footer className="border-t border-slate-400/10 bg-[#0B0E14]">
         <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-2 px-4 py-3.5 text-center text-[11px] text-slate-500 sm:flex-row sm:px-6 sm:text-left">
           <p>
-            Market data is provided for informational and educational purposes only. Not financial
-            advice.
+            Market data &amp; technical indicators are provided for informational and educational
+            purposes only. Not financial advice.
           </p>
           <p className="font-mono text-slate-400">RYUWI Terminal · Crafted by Rasya</p>
         </div>
