@@ -1,5 +1,5 @@
 import { getMarketCandles, getMarketOverview } from '@/lib/market-data';
-import { TerminalClient } from '@/components/terminal/TerminalClient';
+import { DashboardClient } from '@/components/dashboard/DashboardClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +10,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <TerminalClient
+    <DashboardClient
       initialAssets={overview.assets}
       initialCandles={initialCandleData.candles}
       initialCandleSource={initialCandleData.isLive ? 'live' : 'snapshot'}

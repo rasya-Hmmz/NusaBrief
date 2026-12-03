@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'RYUWI Terminal — Live Multi-Asset Market Intelligence',
+  title: 'RYUWI Data — Live Multi-Asset Market Data & Analytics',
   description:
-    'Eye-friendly live trading terminal for Crypto, Global & IDX Stocks, and Forex with real-time WebSocket feeds, interactive candlestick charts, risk/reward position sizing, and price alerts.',
+    'Accurate, eye-friendly live market data dashboard for Crypto, Global & IDX Stocks, and Forex with verified feed status, sector analytics, historical OHLCV tables, CSV export, and live FX cross-rates.',
   authors: [{ name: 'Rasya' }],
   creator: 'Rasya',
 };
