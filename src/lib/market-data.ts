@@ -1,4 +1,4 @@
-import type { AssetCategory, Candle, MarketAsset, MarketSentiment, Timeframe } from './types';
+import type { AssetCategory, Candle, MarketAsset, Timeframe } from './types';
 
 interface AssetDefinition {
   symbol: string;
@@ -7,7 +7,6 @@ interface AssetDefinition {
   category: AssetCategory;
   exchange: string;
   quoteCurrency: string;
-  binanceStream?: string;
   yahooSymbol?: string;
   fallbackPrice: number;
   fallbackChange: number;
@@ -19,7 +18,7 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
   {
     symbol: 'IHSG',
     displaySymbol: 'IHSG',
-    name: 'IDX Composite Index',
+    name: 'Indeks Harga Saham Gabungan (IDX)',
     category: 'macro',
     exchange: 'IDX',
     quoteCurrency: 'PTS',
@@ -31,13 +30,25 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
   {
     symbol: 'SPX',
     displaySymbol: 'S&P 500',
-    name: 'S&P 500 Index',
+    name: 'S&P 500 Index (Wall Street)',
     category: 'macro',
     exchange: 'US Index',
     quoteCurrency: 'PTS',
     yahooSymbol: '^GSPC',
     fallbackPrice: 5985.4,
     fallbackChange: 0.56,
+    fallbackVolume: 0,
+  },
+  {
+    symbol: 'IXIC',
+    displaySymbol: 'NASDAQ',
+    name: 'NASDAQ Composite Index',
+    category: 'macro',
+    exchange: 'US Index',
+    quoteCurrency: 'PTS',
+    yahooSymbol: '^IXIC',
+    fallbackPrice: 19240.8,
+    fallbackChange: 0.84,
     fallbackVolume: 0,
   },
   {
@@ -54,8 +65,8 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
   },
   {
     symbol: 'XAUUSD',
-    displaySymbol: 'GOLD',
-    name: 'Gold Spot (XAU/USD)',
+    displaySymbol: 'EMAS',
+    name: 'Emas Dunia (XAU/USD)',
     category: 'macro',
     exchange: 'COMEX',
     quoteCurrency: 'USD',
@@ -65,86 +76,74 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackVolume: 0,
   },
 
-  // Crypto (Live Binance WebSocket + REST)
+  // Saham Indonesia (IDX Blue Chips via Yahoo Finance)
   {
-    symbol: 'BTCUSDT',
-    displaySymbol: 'BTC/USDT',
-    name: 'Bitcoin',
-    category: 'crypto',
-    exchange: 'Binance',
-    quoteCurrency: 'USD',
-    binanceStream: 'btcusdt',
-    fallbackPrice: 94250,
-    fallbackChange: 2.18,
-    fallbackVolume: 28_400_000_000,
+    symbol: 'BBCA.JK',
+    displaySymbol: 'BBCA',
+    name: 'Bank Central Asia Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'BBCA.JK',
+    fallbackPrice: 10150,
+    fallbackChange: 0.74,
+    fallbackVolume: 64_500_000,
   },
   {
-    symbol: 'ETHUSDT',
-    displaySymbol: 'ETH/USDT',
-    name: 'Ethereum',
-    category: 'crypto',
-    exchange: 'Binance',
-    quoteCurrency: 'USD',
-    binanceStream: 'ethusdt',
-    fallbackPrice: 3420,
-    fallbackChange: 1.64,
-    fallbackVolume: 14_200_000_000,
+    symbol: 'BBRI.JK',
+    displaySymbol: 'BBRI',
+    name: 'Bank Rakyat Indonesia Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'BBRI.JK',
+    fallbackPrice: 4480,
+    fallbackChange: -0.44,
+    fallbackVolume: 142_000_000,
   },
   {
-    symbol: 'SOLUSDT',
-    displaySymbol: 'SOL/USDT',
-    name: 'Solana',
-    category: 'crypto',
-    exchange: 'Binance',
-    quoteCurrency: 'USD',
-    binanceStream: 'solusdt',
-    fallbackPrice: 214.5,
-    fallbackChange: 3.42,
-    fallbackVolume: 4_850_000_000,
+    symbol: 'BMRI.JK',
+    displaySymbol: 'BMRI',
+    name: 'Bank Mandiri (Persero) Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'BMRI.JK',
+    fallbackPrice: 6325,
+    fallbackChange: 0.96,
+    fallbackVolume: 88_400_000,
   },
   {
-    symbol: 'BNBUSDT',
-    displaySymbol: 'BNB/USDT',
-    name: 'BNB',
-    category: 'crypto',
-    exchange: 'Binance',
-    quoteCurrency: 'USD',
-    binanceStream: 'bnbusdt',
-    fallbackPrice: 668.2,
-    fallbackChange: 0.94,
-    fallbackVolume: 1_920_000_000,
+    symbol: 'TLKM.JK',
+    displaySymbol: 'TLKM',
+    name: 'Telkom Indonesia Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'TLKM.JK',
+    fallbackPrice: 2780,
+    fallbackChange: 1.09,
+    fallbackVolume: 96_000_000,
   },
   {
-    symbol: 'XRPUSDT',
-    displaySymbol: 'XRP/USDT',
-    name: 'XRP',
-    category: 'crypto',
-    exchange: 'Binance',
-    quoteCurrency: 'USD',
-    binanceStream: 'xrpusdt',
-    fallbackPrice: 2.38,
-    fallbackChange: -1.12,
-    fallbackVolume: 3_600_000_000,
-  },
-  {
-    symbol: 'DOGEUSDT',
-    displaySymbol: 'DOGE/USDT',
-    name: 'Dogecoin',
-    category: 'crypto',
-    exchange: 'Binance',
-    quoteCurrency: 'USD',
-    binanceStream: 'dogeusdt',
-    fallbackPrice: 0.342,
-    fallbackChange: -0.78,
-    fallbackVolume: 2_140_000_000,
+    symbol: 'ASII.JK',
+    displaySymbol: 'ASII',
+    name: 'Astra International Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'ASII.JK',
+    fallbackPrice: 5075,
+    fallbackChange: 0.5,
+    fallbackVolume: 41_200_000,
   },
 
-  // Stocks (US + IDX Indonesia via Yahoo Finance)
+  // Saham Global (US Mega-Cap via Yahoo Finance)
   {
     symbol: 'NVDA',
     displaySymbol: 'NVDA',
-    name: 'NVIDIA Corp.',
-    category: 'stocks',
+    name: 'NVIDIA Corporation',
+    category: 'global',
     exchange: 'NASDAQ',
     quoteCurrency: 'USD',
     yahooSymbol: 'NVDA',
@@ -156,7 +155,7 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     symbol: 'AAPL',
     displaySymbol: 'AAPL',
     name: 'Apple Inc.',
-    category: 'stocks',
+    category: 'global',
     exchange: 'NASDAQ',
     quoteCurrency: 'USD',
     yahooSymbol: 'AAPL',
@@ -165,10 +164,22 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackVolume: 48_000_000,
   },
   {
+    symbol: 'MSFT',
+    displaySymbol: 'MSFT',
+    name: 'Microsoft Corporation',
+    category: 'global',
+    exchange: 'NASDAQ',
+    quoteCurrency: 'USD',
+    yahooSymbol: 'MSFT',
+    fallbackPrice: 428.9,
+    fallbackChange: 0.78,
+    fallbackVolume: 22_400_000,
+  },
+  {
     symbol: 'TSLA',
     displaySymbol: 'TSLA',
-    name: 'Tesla Inc.',
-    category: 'stocks',
+    name: 'Tesla, Inc.',
+    category: 'global',
     exchange: 'NASDAQ',
     quoteCurrency: 'USD',
     yahooSymbol: 'TSLA',
@@ -177,47 +188,23 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackVolume: 82_000_000,
   },
   {
-    symbol: 'BBCA.JK',
-    displaySymbol: 'BBCA',
-    name: 'Bank Central Asia',
-    category: 'stocks',
-    exchange: 'IDX',
-    quoteCurrency: 'IDR',
-    yahooSymbol: 'BBCA.JK',
-    fallbackPrice: 10150,
-    fallbackChange: 0.74,
-    fallbackVolume: 64_500_000,
-  },
-  {
-    symbol: 'BBRI.JK',
-    displaySymbol: 'BBRI',
-    name: 'Bank Rakyat Indonesia',
-    category: 'stocks',
-    exchange: 'IDX',
-    quoteCurrency: 'IDR',
-    yahooSymbol: 'BBRI.JK',
-    fallbackPrice: 4480,
-    fallbackChange: -0.44,
-    fallbackVolume: 142_000_000,
-  },
-  {
-    symbol: 'TLKM.JK',
-    displaySymbol: 'TLKM',
-    name: 'Telkom Indonesia',
-    category: 'stocks',
-    exchange: 'IDX',
-    quoteCurrency: 'IDR',
-    yahooSymbol: 'TLKM.JK',
-    fallbackPrice: 2780,
-    fallbackChange: 1.09,
-    fallbackVolume: 96_000_000,
+    symbol: 'AMZN',
+    displaySymbol: 'AMZN',
+    name: 'Amazon.com, Inc.',
+    category: 'global',
+    exchange: 'NASDAQ',
+    quoteCurrency: 'USD',
+    yahooSymbol: 'AMZN',
+    fallbackPrice: 210.35,
+    fallbackChange: 1.12,
+    fallbackVolume: 39_600_000,
   },
 
-  // Forex (Live Open ER / Yahoo FX)
+  // Forex (Live Yahoo FX + Open ER fallback)
   {
     symbol: 'USDIDR',
     displaySymbol: 'USD/IDR',
-    name: 'US Dollar / Rupiah',
+    name: 'Dolar AS / Rupiah',
     category: 'forex',
     exchange: 'FX Spot',
     quoteCurrency: 'IDR',
@@ -229,7 +216,7 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
   {
     symbol: 'EURUSD',
     displaySymbol: 'EUR/USD',
-    name: 'Euro / US Dollar',
+    name: 'Euro / Dolar AS',
     category: 'forex',
     exchange: 'FX Spot',
     quoteCurrency: 'USD',
@@ -241,7 +228,7 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
   {
     symbol: 'GBPUSD',
     displaySymbol: 'GBP/USD',
-    name: 'British Pound / USD',
+    name: 'Poundsterling / Dolar AS',
     category: 'forex',
     exchange: 'FX Spot',
     quoteCurrency: 'USD',
@@ -253,13 +240,25 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
   {
     symbol: 'USDJPY',
     displaySymbol: 'USD/JPY',
-    name: 'US Dollar / Yen',
+    name: 'Dolar AS / Yen Jepang',
     category: 'forex',
     exchange: 'FX Spot',
     quoteCurrency: 'USD',
     yahooSymbol: 'JPY=X',
     fallbackPrice: 150.45,
     fallbackChange: 0.31,
+    fallbackVolume: 0,
+  },
+  {
+    symbol: 'AUDUSD',
+    displaySymbol: 'AUD/USD',
+    name: 'Dolar Australia / Dolar AS',
+    category: 'forex',
+    exchange: 'FX Spot',
+    quoteCurrency: 'USD',
+    yahooSymbol: 'AUDUSD=X',
+    fallbackPrice: 0.6512,
+    fallbackChange: 0.19,
     fallbackVolume: 0,
   },
 ];
@@ -270,47 +269,12 @@ async function fetchWithTimeout(url: string, timeoutMs = 4500): Promise<Response
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { 'User-Agent': 'RYUWI-Terminal/1.0' },
+      headers: { 'User-Agent': 'RYUWI-MarketBrief/1.0' },
       cache: 'no-store',
     });
   } finally {
     clearTimeout(timer);
   }
-}
-
-async function fetchBinanceTickers(): Promise<Map<string, Partial<MarketAsset>>> {
-  const map = new Map<string, Partial<MarketAsset>>();
-  const cryptoSymbols = WATCHLIST_DEFINITIONS.filter((d) => d.category === 'crypto').map(
-    (d) => d.symbol
-  );
-  try {
-    const encoded = encodeURIComponent(JSON.stringify(cryptoSymbols));
-    const res = await fetchWithTimeout(
-      `https://api.binance.com/api/v3/ticker/24hr?symbols=${encoded}`
-    );
-    if (!res.ok) return map;
-    const rows = (await res.json()) as Array<{
-      symbol: string;
-      lastPrice: string;
-      priceChangePercent: string;
-      highPrice: string;
-      lowPrice: string;
-      quoteVolume: string;
-    }>;
-    for (const r of rows) {
-      map.set(r.symbol, {
-        price: Number(r.lastPrice),
-        changePercent: Number(r.priceChangePercent),
-        high24h: Number(r.highPrice),
-        low24h: Number(r.lowPrice),
-        volume24h: Number(r.quoteVolume),
-        isLive: true,
-      });
-    }
-  } catch {
-    // fallback handled gracefully
-  }
-  return map;
 }
 
 async function fetchYahooQuote(yahooSymbol: string): Promise<Partial<MarketAsset> | null> {
@@ -359,7 +323,7 @@ export async function getMarketOverview(): Promise<{
   updatedAt: string;
 }> {
   const now = Date.now();
-  if (cachedOverview && now - cachedOverview.fetchedAt < 15_000) {
+  if (cachedOverview && now - cachedOverview.fetchedAt < 20_000) {
     return {
       assets: cachedOverview.data,
       liveCount: cachedOverview.data.filter((a) => a.isLive).length,
@@ -368,8 +332,7 @@ export async function getMarketOverview(): Promise<{
   }
 
   const yahooDefs = WATCHLIST_DEFINITIONS.filter((d) => d.yahooSymbol);
-  const [binanceMap, fxRates, ...yahooResults] = await Promise.all([
-    fetchBinanceTickers(),
+  const [fxRates, ...yahooResults] = await Promise.all([
     fetchForexFallbackRates(),
     ...yahooDefs.map((d) => fetchYahooQuote(d.yahooSymbol!)),
   ]);
@@ -382,7 +345,7 @@ export async function getMarketOverview(): Promise<{
 
   const nowIso = new Date().toISOString();
   const assets: MarketAsset[] = WATCHLIST_DEFINITIONS.map((def) => {
-    let live = def.category === 'crypto' ? binanceMap.get(def.symbol) : yahooMap.get(def.symbol);
+    let live = yahooMap.get(def.symbol);
 
     // Secondary live FX fallback via Open ER API if Yahoo FX didn't respond
     if (!live && def.category === 'forex' && fxRates) {
@@ -391,6 +354,7 @@ export async function getMarketOverview(): Promise<{
       if (def.symbol === 'EURUSD' && fxRates.EUR) fxPrice = 1 / fxRates.EUR;
       if (def.symbol === 'GBPUSD' && fxRates.GBP) fxPrice = 1 / fxRates.GBP;
       if (def.symbol === 'USDJPY' && fxRates.JPY) fxPrice = fxRates.JPY;
+      if (def.symbol === 'AUDUSD' && fxRates.AUD) fxPrice = 1 / fxRates.AUD;
       if (fxPrice) {
         live = {
           price: fxPrice,
@@ -405,19 +369,15 @@ export async function getMarketOverview(): Promise<{
 
     const price = live?.price ?? def.fallbackPrice;
     const dataSource =
-      def.category === 'crypto'
+      def.category === 'forex'
         ? live?.isLive
-          ? 'Binance Spot'
-          : 'Binance Snapshot'
-        : def.category === 'forex'
-          ? live?.isLive
-            ? yahooMap.has(def.symbol)
-              ? 'Yahoo Finance FX'
-              : 'Open ER FX'
-            : 'FX Reference'
-          : live?.isLive
-            ? 'Yahoo Finance'
-            : 'Market Snapshot';
+          ? yahooMap.has(def.symbol)
+            ? 'Yahoo Finance FX'
+            : 'Open ER FX'
+          : 'FX Reference'
+        : live?.isLive
+          ? 'Yahoo Finance'
+          : 'Market Snapshot';
 
     return {
       symbol: def.symbol,
@@ -427,7 +387,6 @@ export async function getMarketOverview(): Promise<{
       exchange: def.exchange,
       dataSource,
       quoteCurrency: def.quoteCurrency,
-      binanceStream: def.binanceStream,
       yahooSymbol: def.yahooSymbol,
       price,
       changePercent: Number((live?.changePercent ?? def.fallbackChange).toFixed(2)),
@@ -489,27 +448,7 @@ export async function getMarketCandles(
     return { candles: [], isLive: false };
   }
 
-  if (def.category === 'crypto') {
-    try {
-      const res = await fetchWithTimeout(
-        `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(def.symbol)}&interval=${timeframe}&limit=70`
-      );
-      if (res.ok) {
-        const rows = (await res.json()) as Array<Array<string | number>>;
-        const candles: Candle[] = rows.map((r) => ({
-          time: Number(r[0]),
-          open: Number(r[1]),
-          high: Number(r[2]),
-          low: Number(r[3]),
-          close: Number(r[4]),
-          volume: Number(r[5]),
-        }));
-        if (candles.length > 0) return { candles, isLive: true };
-      }
-    } catch {
-      // fall through to synthetic
-    }
-  } else if (def.yahooSymbol) {
+  if (def.yahooSymbol) {
     try {
       const yahooInterval = timeframe === '15m' ? '15m' : timeframe === '1d' ? '1d' : '60m';
       const yahooRange = timeframe === '15m' ? '5d' : timeframe === '1d' ? '3mo' : '1mo';
@@ -552,73 +491,5 @@ export async function getMarketCandles(
   return {
     candles: generateSyntheticCandles(def.fallbackPrice, timeframe, 60),
     isLive: false,
-  };
-}
-
-let cachedSentiment: { data: MarketSentiment; fetchedAt: number } | null = null;
-
-export async function getMarketSentiment(): Promise<MarketSentiment> {
-  const now = Date.now();
-  if (cachedSentiment && now - cachedSentiment.fetchedAt < 15 * 60_000) {
-    return cachedSentiment.data;
-  }
-
-  try {
-    const res = await fetchWithTimeout('https://api.alternative.me/fng/?limit=7', 4000);
-    if (res.ok) {
-      const json = (await res.json()) as {
-        data?: Array<{
-          value: string;
-          value_classification: string;
-          timestamp: string;
-        }>;
-      };
-      const rows = json?.data ?? [];
-      if (rows.length > 0) {
-        const latest = rows[0];
-        const prev = rows[1] ?? latest;
-        const weekAgo = rows[rows.length - 1] ?? latest;
-        const data: MarketSentiment = {
-          value: Number(latest.value),
-          classification: latest.value_classification,
-          previousValue: Number(prev.value),
-          weekAgoValue: Number(weekAgo.value),
-          history: rows
-            .slice()
-            .reverse()
-            .map((r) => ({
-              value: Number(r.value),
-              classification: r.value_classification,
-              timestamp: new Date(Number(r.timestamp) * 1000).toISOString(),
-            })),
-          source: 'Alternative.me F&G',
-          isLive: true,
-          updatedAt: new Date().toISOString(),
-        };
-        cachedSentiment = { data, fetchedAt: now };
-        return data;
-      }
-    }
-  } catch {
-    // Fallback below
-  }
-
-  return {
-    value: 56,
-    classification: 'Greed',
-    previousValue: 54,
-    weekAgoValue: 51,
-    history: [
-      { value: 51, classification: 'Neutral', timestamp: new Date(now - 6 * 86400_000).toISOString() },
-      { value: 52, classification: 'Neutral', timestamp: new Date(now - 5 * 86400_000).toISOString() },
-      { value: 50, classification: 'Neutral', timestamp: new Date(now - 4 * 86400_000).toISOString() },
-      { value: 53, classification: 'Neutral', timestamp: new Date(now - 3 * 86400_000).toISOString() },
-      { value: 55, classification: 'Greed', timestamp: new Date(now - 2 * 86400_000).toISOString() },
-      { value: 54, classification: 'Neutral', timestamp: new Date(now - 1 * 86400_000).toISOString() },
-      { value: 56, classification: 'Greed', timestamp: new Date(now).toISOString() },
-    ],
-    source: 'Sentiment Reference',
-    isLive: false,
-    updatedAt: new Date().toISOString(),
   };
 }

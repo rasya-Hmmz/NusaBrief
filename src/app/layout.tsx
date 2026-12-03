@@ -15,15 +15,15 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'RYUWI Data — Live Multi-Asset Market Data & Analytics',
+  title: 'RYUWI Market Brief — Berita & Info Saham Indonesia, Global & Forex',
   description:
-    'Accurate, eye-friendly live market data dashboard for Crypto, Global & IDX Stocks, and Forex with verified feed status, sector analytics, historical OHLCV tables, CSV export, and live FX cross-rates.',
+    'Dashboard berita dan pusat informasi pasar terupdate untuk Saham Indonesia (IDX), Saham Global, dan Forex yang mudah dipahami, dilengkapi ringkasan harian, agenda ekonomi, dan kamus istilah pasar.',
   authors: [{ name: 'Rasya' }],
   creator: 'Rasya',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0B0E14',
+  themeColor: '#0F141C',
   width: 'device-width',
   initialScale: 1,
 };
@@ -34,8 +34,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="min-h-screen bg-[#0B0E14] text-[#E6ECF5] antialiased selection:bg-sky-500/25 selection:text-sky-200">
+    <html lang="id" className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}>
+      <body className="min-h-screen bg-[#0F141C] text-[#E6ECF5] antialiased selection:bg-sky-500/25 selection:text-sky-200">
         {children}
       </body>
     </html>

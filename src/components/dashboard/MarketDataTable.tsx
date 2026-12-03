@@ -18,10 +18,10 @@ type TableFilter = 'all' | AssetCategory | 'gainers' | 'losers' | 'starred';
 type SortKey = 'displaySymbol' | 'price' | 'changePercent' | 'volume24h' | 'rangePct';
 
 const FILTERS: Array<{ id: TableFilter; label: string }> = [
-  { id: 'all', label: 'Semua Aset' },
-  { id: 'macro', label: 'Makro & Emas' },
-  { id: 'crypto', label: 'Crypto' },
-  { id: 'stocks', label: 'Saham (IDX & US)' },
+  { id: 'all', label: 'Semua Instrumen' },
+  { id: 'macro', label: 'Indeks & Emas' },
+  { id: 'idx', label: 'Saham Indonesia (IDX)' },
+  { id: 'global', label: 'Saham Global' },
   { id: 'forex', label: 'Forex' },
   { id: 'gainers', label: 'Menguat' },
   { id: 'losers', label: 'Melemah' },
@@ -65,8 +65,8 @@ export function MarketDataTable({
       if (filter === 'losers' && item.changePercent >= 0) return false;
       if (
         (filter === 'macro' ||
-          filter === 'crypto' ||
-          filter === 'stocks' ||
+          filter === 'idx' ||
+          filter === 'global' ||
           filter === 'forex') &&
         item.category !== filter
       ) {
@@ -111,7 +111,7 @@ export function MarketDataTable({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari IHSG, BTC, BBCA, USD/IDR..."
+            placeholder="Cari IHSG, BBCA, NVDA, USD/IDR..."
             className="data-input w-full rounded-xl py-1.5 pl-8 pr-3 text-xs placeholder:text-slate-500"
           />
         </div>

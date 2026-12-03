@@ -65,11 +65,11 @@ describe('Trading math utilities', () => {
     expect(computeMovingAverage(candles, 3)).toEqual([null, null, 20, 30, 40]);
   });
 
-  it('formats crypto, forex, and IDR prices cleanly', () => {
+  it('formats stock, forex, and IDR prices cleanly', () => {
     expect(formatAssetPrice(16250.4, 'forex', 'IDR')).toBe('Rp 16,250');
     expect(formatAssetPrice(1.08425, 'forex', 'USD')).toBe('1.0842');
-    expect(formatAssetPrice(95420.5, 'crypto', 'USD')).toBe('$95,420.50');
-    expect(formatAssetPrice(0.1842, 'crypto', 'USD')).toBe('$0.1842');
+    expect(formatAssetPrice(138.6, 'global', 'USD')).toBe('$138.60');
+    expect(formatAssetPrice(10150, 'idx', 'IDR')).toBe('Rp 10,150');
   });
 
   it('computes RSI, MACD, EMA trend, ATR, Bollinger, and Pivot S/R from candles', () => {

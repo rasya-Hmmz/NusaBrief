@@ -1,19 +1,21 @@
-import { getMarketCandles, getMarketOverview, getMarketSentiment } from '@/lib/market-data';
+import { getMarketCandles, getMarketOverview } from '@/lib/market-data';
+import { getMarketNews } from '@/lib/news-feed';
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [overview, sentiment, initialCandleData] = await Promise.all([
+  const [overview, newsFeed, initialCandleData] = await Promise.all([
     getMarketOverview(),
-    getMarketSentiment(),
-    getMarketCandles('BTCUSDT', '1h'),
+    getMarketNews(),
+    getMarketCandles('IHSG', '1d'),
   ]);
 
   return (
     <DashboardClient
       initialAssets={overview.assets}
-      initialSentiment={sentiment}
+      initialArticles={newsFeed.articles}
+      initialSources={newsFeed.sourcesActive}
       initialCandles={initialCandleData.candles}
       initialCandleSource={initialCandleData.isLive ? 'live' : 'snapshot'}
     />

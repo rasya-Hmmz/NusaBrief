@@ -1,36 +1,38 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
-  Database,
+  BookOpen,
   Globe2,
-  LayoutDashboard,
+  Newspaper,
   RefreshCw,
-  Wifi,
-  WifiOff,
 } from 'lucide-react';
-import type { Candle, MarketAsset, MarketSentiment, Timeframe } from '@/lib/types';
-import { MacroBenchmarksBar } from './MacroBenchmarksBar';
-import { SectorOverviewCards } from './SectorOverviewCards';
+import type { Candle, MarketAsset, NewsArticle, Timeframe } from '@/lib/types';
+import { BenchmarkStrip } from './BenchmarkStrip';
+import { NewsBriefingHub } from './NewsBriefingHub';
+import { NewsReaderDrawer } from './NewsReaderDrawer';
+import { GlossaryDrawer } from './GlossaryDrawer';
 import { MarketDataTable } from './MarketDataTable';
 import { AssetAnalyticsView } from './AssetAnalyticsView';
 import { CrossRatesView } from './CrossRatesView';
 
 interface DashboardClientProps {
   initialAssets: MarketAsset[];
-  initialSentiment: MarketSentiment;
+  initialArticles: NewsArticle[];
+  initialSources: string[];
   initialCandles: Candle[];
   initialCandleSource: string;
 }
 
-type DashboardView = 'overview' | 'analytics' | 'rates';
+type DashboardView = 'news' | 'markets' | 'rates';
 
-const FAVORITES_KEY = 'ryuwi_data_favorites_v1';
+const FAVORITES_KEY = 'ryuwi_data_favorites_v2';
+const BOOKMARKS_KEY = 'ryuwi_news_bookmarks_v1';
 
-const NAV_TABS: Array<{ id: DashboardView; label: string; icon: typeof LayoutDashboard }> = [
-  { id: 'overview', label: 'Ringkasan Pasar', icon: LayoutDashboard },
-  { id: 'analytics', label: 'Riwayat & Statistik', icon: BarChart3 },
+const NAV_TABS: Array<{ id: DashboardView; label: string; icon: typeof Newspaper }> = [
+  { id: 'news', label: 'Berita & Briefing', icon: Newspaper },
+  { id: 'markets', label: 'Saham & Forex', icon: BarChart3 },
   { id: 'rates', label: 'Kurs & Jadwal Bursa', icon: Globe2 },
 ];
 
@@ -40,7 +42,6 @@ function formatWibClock(date: Date): string {
       timeZone: 'Asia/Jakarta',
       hour: '2-digit',
       minute: '2-digit',
-      second: '2-digit',
       hour12: false,
     }) + ' WIB'
   );
@@ -48,32 +49,36 @@ function formatWibClock(date: Date): string {
 
 export function DashboardClient({
   initialAssets,
-  initialSentiment,
+  initialArticles,
+  initialSources,
   initialCandles,
   initialCandleSource,
 }: DashboardClientProps) {
-  const [activeView, setActiveView] = useState<DashboardView>('overview');
+  const [activeView, setActiveView] = useState<DashboardView>('news');
   const [assets, setAssets] = useState<MarketAsset[]>(initialAssets);
-  const [selectedSymbol, setSelectedSymbol] = useState<string>('BTCUSDT');
-  const [timeframe, setTimeframe] = useState<Timeframe>('1h');
+  const [articles, setArticles] = useState<NewsArticle[]>(initialArticles);
+  const [sourcesActive, setSourcesActive] = useState<string[]>(initialSources);
+
+  const [selectedSymbol, setSelectedSymbol] = useState<string>('IHSG');
+  const [showChartPanel, setShowChartPanel] = useState<boolean>(false);
+  const [timeframe, setTimeframe] = useState<Timeframe>('1d');
   const [candles, setCandles] = useState<Candle[]>(initialCandles);
   const [candleSource, setCandleSource] = useState<string>(initialCandleSource);
   const [chartLoading, setChartLoading] = useState(false);
 
   const [favorites, setFavorites] = useState<string[]>([
     'IHSG',
-    'XAUUSD',
-    'BTCUSDT',
     'BBCA.JK',
+    'BBRI.JK',
+    'NVDA',
     'USDIDR',
   ]);
-  const [wsConnected, setWsConnected] = useState(false);
+  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
+  const [readingArticle, setReadingArticle] = useState<NewsArticle | null>(null);
+  const [glossaryOpen, setGlossaryOpen] = useState<boolean>(false);
+
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>('Live');
-  const [tickFlash, setTickFlash] = useState<Record<string, 'up' | 'down'>>({});
-
-  const selectedSymbolRef = useRef(selectedSymbol);
-  selectedSymbolRef.current = selectedSymbol;
 
   useEffect(() => {
     setLastUpdatedLabel(formatWibClock(new Date()));
@@ -83,12 +88,20 @@ export function DashboardClient({
         const parsed = JSON.parse(savedFavs);
         if (Array.isArray(parsed)) setFavorites(parsed);
       }
+      const savedBm = window.localStorage.getItem(BOOKMARKS_KEY);
+      if (savedBm) {
+        const parsed = JSON.parse(savedBm);
+        if (Array.isArray(parsed)) setBookmarkedIds(parsed);
+      }
     } catch {
-      // Ignore
+      // Ignore storage errors
     }
   }, []);
 
-  const persistFavorites = (next: string[]) => {
+  const toggleFavorite = (symbol: string) => {
+    const next = favorites.includes(symbol)
+      ? favorites.filter((s) => s !== symbol)
+      : [...favorites, symbol];
     setFavorites(next);
     try {
       window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
@@ -97,142 +110,61 @@ export function DashboardClient({
     }
   };
 
-  // Live Binance WebSocket for Crypto spot prices
-  useEffect(() => {
-    const streams = initialAssets
-      .map((a) => a.binanceStream)
-      .filter((s): s is string => Boolean(s))
-      .map((s) => `${s}@miniTicker`)
-      .join('/');
-
-    if (!streams) return;
-
-    let ws: WebSocket | null = null;
-    let isDisposed = false;
-
+  const toggleBookmark = (id: string) => {
+    const next = bookmarkedIds.includes(id)
+      ? bookmarkedIds.filter((b) => b !== id)
+      : [...bookmarkedIds, id];
+    setBookmarkedIds(next);
     try {
-      ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
-
-      ws.onopen = () => {
-        if (!isDisposed) setWsConnected(true);
-      };
-
-      ws.onmessage = (event) => {
-        if (isDisposed) return;
-        try {
-          const payload = JSON.parse(event.data as string);
-          const data = payload?.data;
-          if (!data || !data.s) return;
-
-          const sym = String(data.s).toUpperCase();
-          const closePrice = Number(data.c);
-          const openPrice = Number(data.o);
-          const highPrice = Number(data.h);
-          const lowPrice = Number(data.l);
-          const quoteVol = Number(data.q);
-
-          if (!Number.isFinite(closePrice) || closePrice <= 0) return;
-
-          const changePct =
-            openPrice > 0 ? Number((((closePrice - openPrice) / openPrice) * 100).toFixed(2)) : 0;
-
-          setAssets((prev) =>
-            prev.map((item) => {
-              if (item.symbol !== sym) return item;
-              if (closePrice !== item.price) {
-                const dir = closePrice > item.price ? 'up' : 'down';
-                setTickFlash((f) => ({ ...f, [sym]: dir }));
-                window.setTimeout(() => {
-                  setTickFlash((f) => {
-                    const copy = { ...f };
-                    delete copy[sym];
-                    return copy;
-                  });
-                }, 650);
-              }
-              return {
-                ...item,
-                price: closePrice,
-                changePercent: changePct,
-                high24h: Number.isFinite(highPrice) && highPrice > 0 ? highPrice : item.high24h,
-                low24h: Number.isFinite(lowPrice) && lowPrice > 0 ? lowPrice : item.low24h,
-                volume24h: Number.isFinite(quoteVol) && quoteVol > 0 ? quoteVol : item.volume24h,
-                dataSource: 'Binance Spot',
-                isLive: true,
-                updatedAt: new Date().toISOString(),
-              };
-            })
-          );
-
-          if (selectedSymbolRef.current === sym) {
-            setCandles((prev) => {
-              if (prev.length === 0) return prev;
-              const copy = [...prev];
-              const last = { ...copy[copy.length - 1] };
-              last.close = closePrice;
-              if (closePrice > last.high) last.high = closePrice;
-              if (closePrice < last.low) last.low = closePrice;
-              copy[copy.length - 1] = last;
-              return copy;
-            });
-          }
-
-          setLastUpdatedLabel(formatWibClock(new Date()));
-        } catch {
-          // Ignore
-        }
-      };
-
-      ws.onerror = () => {
-        if (!isDisposed) setWsConnected(false);
-      };
-      ws.onclose = () => {
-        if (!isDisposed) setWsConnected(false);
-      };
+      window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
     } catch {
-      setWsConnected(false);
+      // Ignore
     }
+  };
 
-    return () => {
-      isDisposed = true;
-      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
-        ws.close();
-      }
-    };
-  }, [initialAssets]);
-
-  const refreshOverview = useCallback(async () => {
+  const refreshAll = useCallback(async (forceNews = false) => {
     setRefreshing(true);
     try {
-      const res = await fetch('/api/market/overview', { cache: 'no-store' });
-      if (!res.ok) return;
-      const json = (await res.json()) as { assets?: MarketAsset[] };
-      if (!Array.isArray(json.assets)) return;
+      const [marketRes, newsRes] = await Promise.all([
+        fetch('/api/market/overview', { cache: 'no-store' }),
+        fetch(forceNews ? '/api/news?refresh=1' : '/api/news', { cache: 'no-store' }),
+      ]);
 
-      setAssets((prev) => {
-        const bySym = new Map(prev.map((a) => [a.symbol, a]));
-        return json.assets!.map((fresh) => {
-          const existing = bySym.get(fresh.symbol);
-          if (wsConnected && fresh.category === 'crypto' && existing) {
-            return existing;
-          }
-          return fresh;
-        });
-      });
+      if (marketRes.ok) {
+        const mJson = (await marketRes.json()) as { assets?: MarketAsset[] };
+        if (Array.isArray(mJson.assets) && mJson.assets.length > 0) {
+          setAssets(mJson.assets);
+        }
+      }
+
+      if (newsRes.ok) {
+        const nJson = (await newsRes.json()) as {
+          articles?: NewsArticle[];
+          sourcesActive?: string[];
+        };
+        if (Array.isArray(nJson.articles) && nJson.articles.length > 0) {
+          setArticles(nJson.articles);
+        }
+        if (Array.isArray(nJson.sourcesActive)) {
+          setSourcesActive(nJson.sourcesActive);
+        }
+      }
+
       setLastUpdatedLabel(formatWibClock(new Date()));
     } catch {
       // Keep current state
     } finally {
       setRefreshing(false);
     }
-  }, [wsConnected]);
+  }, []);
 
+  // Gentle auto-sync every 60 seconds
   useEffect(() => {
     const id = window.setInterval(() => {
-      void refreshOverview();
-    }, 30_000);
+      void refreshAll(false);
+    }, 60_000);
     return () => window.clearInterval(id);
-  }, [refreshOverview]);
+  }, [refreshAll]);
 
   const fetchCandlesFor = useCallback(async (symbol: string, tf: Timeframe) => {
     setChartLoading(true);
@@ -256,7 +188,8 @@ export function DashboardClient({
 
   const handleInspectAsset = (symbol: string) => {
     setSelectedSymbol(symbol);
-    setActiveView('analytics');
+    setShowChartPanel(true);
+    setActiveView('markets');
     void fetchCandlesFor(symbol, timeframe);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -275,14 +208,6 @@ export function DashboardClient({
     void fetchCandlesFor(selectedSymbol, tf);
   };
 
-  const toggleFavorite = (symbol: string) => {
-    if (favorites.includes(symbol)) {
-      persistFavorites(favorites.filter((s) => s !== symbol));
-    } else {
-      persistFavorites([...favorites, symbol]);
-    }
-  };
-
   const activeAsset = useMemo(
     () => assets.find((a) => a.symbol === selectedSymbol) ?? assets[0],
     [assets, selectedSymbol]
@@ -292,24 +217,24 @@ export function DashboardClient({
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0F141C] text-[#E6ECF5]">
-      {/* Clean Financial Data Portal Header */}
+      {/* Editorial Header */}
       <header className="sticky top-0 z-30 border-b border-slate-400/10 bg-[#0F141C]/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-400/10 text-sky-300">
-              <Database className="h-4 w-4" />
+              <Newspaper className="h-4 w-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-semibold tracking-tight text-slate-100 sm:text-base">
-                  RYUWI Market Data
+                  RYUWI Market Brief
                 </h1>
-                <span className="hidden rounded-md border border-slate-400/15 bg-slate-800/70 px-1.5 py-0.5 font-mono text-[10px] text-slate-300 sm:inline">
-                  DATA HUB
+                <span className="hidden rounded-md border border-emerald-400/25 bg-emerald-400/10 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline">
+                  IDX · GLOBAL · FX
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 sm:block">
-                Pusat Data Makro, Saham IDX &amp; US, Crypto, dan Kurs Forex
+                Berita &amp; Informasi Saham Indonesia, Global, dan Forex yang Mudah Dipahami
               </p>
             </div>
           </div>
@@ -340,34 +265,28 @@ export function DashboardClient({
           </nav>
 
           <div className="order-2 flex items-center gap-2 sm:order-3">
-            <div
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] ${
-                wsConnected
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                  : 'border-amber-400/30 bg-amber-400/10 text-amber-300'
-              }`}
-            >
-              {wsConnected ? (
-                <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <Wifi className="h-3 w-3" />
-                  <span className="hidden md:inline">LIVE DATA</span>
-                </>
-              ) : (
-                <>
-                  <WifiOff className="h-3 w-3" />
-                  <span className="hidden md:inline">AUTO SYNC</span>
-                </>
-              )}
-            </div>
+            <span className="hidden font-mono text-[11px] text-slate-500 lg:inline">
+              Update {lastUpdatedLabel}
+            </span>
 
             <button
               type="button"
-              onClick={() => void refreshOverview()}
+              onClick={() => setGlossaryOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/25 bg-sky-400/10 px-2.5 py-1.5 text-xs font-medium text-sky-200 transition hover:bg-sky-400/20"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Kamus</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void refreshAll(true)}
               disabled={refreshing}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/15 bg-[#151C28] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-400/30 hover:text-slate-100 disabled:opacity-60"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-sky-400' : ''}`} />
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-sky-400' : ''}`}
+              />
               <span className="hidden sm:inline">Perbarui</span>
             </button>
           </div>
@@ -376,43 +295,48 @@ export function DashboardClient({
 
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 p-4 sm:p-6">
-        {activeView === 'overview' && (
-          <>
-            <MacroBenchmarksBar
-              assets={assets}
-              sentiment={initialSentiment}
-              onSelectAsset={handleInspectAsset}
-            />
-            <SectorOverviewCards
-              assets={assets}
-              wsConnected={wsConnected}
-              lastUpdatedLabel={lastUpdatedLabel}
-              onSelectAsset={handleInspectAsset}
-            />
+        {(activeView === 'news' || activeView === 'markets') && (
+          <BenchmarkStrip assets={assets} onSelectAsset={handleInspectAsset} />
+        )}
+
+        {activeView === 'news' && (
+          <NewsBriefingHub
+            assets={assets}
+            articles={articles}
+            sourcesActive={sourcesActive}
+            bookmarkedIds={bookmarkedIds}
+            onToggleBookmark={toggleBookmark}
+            onOpenArticle={setReadingArticle}
+            onInspectAsset={handleInspectAsset}
+            onOpenGlossary={() => setGlossaryOpen(true)}
+          />
+        )}
+
+        {activeView === 'markets' && (
+          <div className="flex flex-col gap-5">
+            {showChartPanel && (
+              <AssetAnalyticsView
+                assets={assets}
+                activeAsset={activeAsset}
+                candles={candles}
+                timeframe={timeframe}
+                candleSource={candleSource}
+                chartLoading={chartLoading}
+                isStarred={favorites.includes(activeAsset.symbol)}
+                onSelectAsset={handleSelectAssetInAnalytics}
+                onTimeframeChange={handleTimeframeChange}
+                onToggleFavorite={toggleFavorite}
+              />
+            )}
             <MarketDataTable
               assets={assets}
               selectedSymbol={activeAsset.symbol}
               favorites={favorites}
-              tickFlash={tickFlash}
+              tickFlash={{}}
               onSelectAsset={handleInspectAsset}
               onToggleFavorite={toggleFavorite}
             />
-          </>
-        )}
-
-        {activeView === 'analytics' && (
-          <AssetAnalyticsView
-            assets={assets}
-            activeAsset={activeAsset}
-            candles={candles}
-            timeframe={timeframe}
-            candleSource={candleSource}
-            chartLoading={chartLoading}
-            isStarred={favorites.includes(activeAsset.symbol)}
-            onSelectAsset={handleSelectAssetInAnalytics}
-            onTimeframeChange={handleTimeframeChange}
-            onToggleFavorite={toggleFavorite}
-          />
+          </div>
         )}
 
         {activeView === 'rates' && <CrossRatesView assets={assets} />}
@@ -421,12 +345,24 @@ export function DashboardClient({
       <footer className="border-t border-slate-400/10 bg-[#0F141C]">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-4 text-center text-[11px] text-slate-500 sm:flex-row sm:px-6 sm:text-left">
           <p>
-            Seluruh data pasar &amp; statistik disediakan untuk tujuan informasi dan referensi.
-            Bukan merupakan nasihat keuangan atau ajakan transaksi.
+            Seluruh berita &amp; data pasar disajikan untuk tujuan informasi dan edukasi. Bukan
+            nasihat keuangan atau ajakan transaksi.
           </p>
-          <p className="font-mono text-slate-400">RYUWI Market Data · Crafted by Rasya</p>
+          <p className="font-mono text-slate-400">RYUWI Market Brief · Crafted by Rasya</p>
         </div>
       </footer>
+
+      {/* Slide-over Drawers */}
+      <NewsReaderDrawer
+        article={readingArticle}
+        assets={assets}
+        isBookmarked={readingArticle ? bookmarkedIds.includes(readingArticle.id) : false}
+        onClose={() => setReadingArticle(null)}
+        onToggleBookmark={toggleBookmark}
+        onInspectAsset={handleInspectAsset}
+      />
+
+      <GlossaryDrawer open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
     </div>
   );
 }
