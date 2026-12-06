@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Bookmark, BookmarkCheck, CalendarClock, Search, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, Bookmark, BookmarkCheck, Compass, Search, X } from 'lucide-react';
 import type { MarketAsset, NewsArticle, NewsCategory, NewsLanguage } from '@/lib/types';
 import {
   buildDailyBriefing,
@@ -15,6 +15,7 @@ interface NewsBriefingHubProps {
   articles: NewsArticle[];
   sourcesActive: string[];
   bookmarkedIds: string[];
+  todayLabel?: string;
   onToggleBookmark: (id: string) => void;
   onOpenArticle: (article: NewsArticle) => void;
   onInspectAsset: (symbol: string) => void;
@@ -23,12 +24,11 @@ interface NewsBriefingHubProps {
 
 type CategoryFilter = 'all' | NewsCategory | 'saved';
 type LanguageFilter = 'all' | NewsLanguage;
-
-const GUIDE_DISMISSED_KEY = 'ryuwi_beginner_guide_dismissed_v1';
+type SidebarTab = 'briefing' | 'calendar';
 
 const CATEGORY_TABS: Array<{ id: CategoryFilter; label: string }> = [
-  { id: 'all', label: 'Semua Berita' },
-  { id: 'idx', label: 'Saham Indonesia' },
+  { id: 'all', label: 'Semua' },
+  { id: 'idx', label: 'Saham IDX' },
   { id: 'global', label: 'Saham Global' },
   { id: 'forex', label: 'Forex & Rupiah' },
   { id: 'saved', label: 'Tersimpan' },
@@ -84,7 +84,7 @@ function ArticleCover({
           className="h-full w-full object-cover outline-1 -outline-offset-1 outline-black/10 transition duration-500 group-hover:scale-[1.03]"
         />
         <span
-          className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide shadow-xs ${meta.pillCls}`}
+          className={`absolute left-3.5 top-3.5 rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide shadow-xs ${meta.pillCls}`}
         >
           {meta.label}
         </span>
@@ -95,11 +95,13 @@ function ArticleCover({
   return (
     <div
       className={`editorial-dot-grid relative flex flex-col justify-between overflow-hidden bg-gradient-to-br ${meta.coverBg} p-4 text-[#FAF8F4] ${
-        featured ? 'aspect-[16/8.5] w-full sm:p-6' : 'aspect-[16/9] w-full'
+        featured ? 'aspect-[16/8.5] w-full sm:p-6' : 'aspect-[16/9.5] w-full'
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className={`font-mono text-[10px] font-bold uppercase tracking-[0.16em] ${meta.accentText}`}>
+        <span
+          className={`font-mono text-[10px] font-bold uppercase tracking-[0.16em] ${meta.accentText}`}
+        >
           {meta.label} · {article.topic}
         </span>
         <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] uppercase text-white/80">
@@ -143,6 +145,7 @@ export function NewsBriefingHub({
   articles,
   sourcesActive,
   bookmarkedIds,
+  todayLabel,
   onToggleBookmark,
   onOpenArticle,
   onInspectAsset,
@@ -153,34 +156,8 @@ export function NewsBriefingHub({
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [language, setLanguage] = useState<LanguageFilter>(hasIndonesianNews ? 'id' : 'all');
   const [query, setQuery] = useState('');
-  const [showGuide, setShowGuide] = useState(true);
-
-  useEffect(() => {
-    try {
-      const dismissed = window.localStorage.getItem(GUIDE_DISMISSED_KEY);
-      if (dismissed === '1') setShowGuide(false);
-    } catch {
-      // Ignore
-    }
-  }, []);
-
-  const dismissGuide = () => {
-    setShowGuide(false);
-    try {
-      window.localStorage.setItem(GUIDE_DISMISSED_KEY, '1');
-    } catch {
-      // Ignore
-    }
-  };
-
-  const reopenGuide = () => {
-    setShowGuide(true);
-    try {
-      window.localStorage.removeItem(GUIDE_DISMISSED_KEY);
-    } catch {
-      // Ignore
-    }
-  };
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>('briefing');
+  const [showGuide, setShowGuide] = useState(false);
 
   const briefing = useMemo(() => buildDailyBriefing(assets), [assets]);
 
@@ -231,119 +208,80 @@ export function NewsBriefingHub({
   };
 
   return (
-    <div className="flex flex-col gap-7">
-      {/* 1. Signature Charcoal Editorial Briefing Hero */}
-      <section className="editorial-dot-grid relative overflow-hidden rounded-2xl bg-[#161513] p-5 text-[#FAF8F4] shadow-md sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rounded-md bg-[#9B1C31] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#FAF8F4]">
-                Ringkasan Pasar Hari Ini
-              </span>
-              <span
-                className={`rounded-md px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                  briefing.moodTone === 'bull'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : briefing.moodTone === 'bear'
-                      ? 'bg-rose-500/20 text-rose-300'
-                      : 'bg-amber-500/20 text-amber-200'
-                }`}
-              >
-                {briefing.mood}
-              </span>
-            </div>
-
-            <h2 className="text-balance mt-3 font-serif text-2xl font-bold leading-snug text-[#FAF8F4] sm:text-3xl">
-              {briefing.headline}
-            </h2>
-            <p className="text-pretty mt-2 text-sm leading-relaxed text-[#C9C3B8]">
-              {briefing.summary}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {!showGuide && (
-              <button
-                type="button"
-                onClick={reopenGuide}
-                className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-[#E5E0D6] transition hover:bg-white/[0.12]"
-              >
-                Panduan Pemula
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenGlossary}
-              className="rounded-lg bg-[#FAF8F4] px-3.5 py-1.5 text-xs font-semibold text-[#141311] transition hover:bg-[#EAE5DC]"
-            >
-              Kamus Istilah →
-            </button>
-          </div>
+    <div className="flex flex-col gap-8">
+      {/* 1. Slim Editorial Dateline & On-Demand Beginner Guide Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DCD1] pb-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {todayLabel && <span className="font-semibold text-[#141311]">{todayLabel}</span>}
+          <span className="text-[#C7C0B3]">·</span>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              briefing.moodTone === 'bull'
+                ? 'bg-[#E6F4EA] text-[#14532D]'
+                : briefing.moodTone === 'bear'
+                  ? 'bg-[#FCEAEA] text-[#991B1B]'
+                  : 'bg-[#FBF1DF] text-[#7C3F00]'
+            }`}
+          >
+            Cuaca Pasar: {briefing.mood}
+          </span>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-white/10 pt-4 md:grid-cols-3">
-          {briefing.keyPoints.map((point) => (
-            <div
-              key={point}
-              className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs leading-relaxed text-[#D8D3C8]"
-            >
-              {point}
-            </div>
-          ))}
-        </div>
-      </section>
+        <button
+          type="button"
+          onClick={() => setShowGuide((v) => !v)}
+          className="inline-flex items-center gap-1.5 font-semibold text-[#9B1C31] transition hover:underline"
+        >
+          <Compass className="h-3.5 w-3.5" />
+          <span>{showGuide ? 'Tutup Panduan Pemula' : 'Baru di saham & forex? Panduan 3 Langkah'}</span>
+        </button>
+      </div>
 
-      {/* 2. Dismissible 3-Step Beginner Guide (Clean White Card) */}
+      {/* Expandable 3-Step Beginner Guide (Only takes space when opened) */}
       {showGuide && (
-        <section className="editorial-card rounded-2xl p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B1C31]">
-              Baru Pertama Kali di Saham &amp; Forex? Mulai dari 3 Langkah Ini
+        <section className="editorial-card -mt-3 rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9B1C31]">
+              Panduan 3 Langkah Membaca Pasar
             </p>
             <button
               type="button"
-              onClick={dismissGuide}
-              aria-label="Sembunyikan panduan pemula"
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs text-[#6E6960] transition hover:bg-[#F5F3EE] hover:text-[#141311]"
+              onClick={() => setShowGuide(false)}
+              className="rounded-md p-1 text-[#6E6960] hover:bg-[#F5F3EE] hover:text-[#141311]"
             >
-              <span>Tutup</span>
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
-
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="rounded-xl bg-[#FAF8F4] p-3.5 ring-1 ring-[#EAE5DC]">
-              <span className="font-mono text-[10px] font-bold text-[#9B1C31]">LANGKAH 01</span>
-              <p className="mt-1 text-xs font-bold text-[#141311]">Cek Cuaca Pasar di Atas</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#4E4A44]">
-                Lihat IHSG, S&amp;P 500, dan USD/IDR. Klik ikon <strong>?</strong> kapan saja kalau
-                lupa arti indikatornya.
+              <span className="font-mono text-[10px] font-bold text-[#9B1C31]">01 · CUACA PASAR</span>
+              <p className="mt-1 text-xs leading-relaxed text-[#3C3934]">
+                Cek strip <strong>IHSG, S&amp;P 500, dan USD/IDR</strong> di atas. Klik ikon{' '}
+                <strong>?</strong> kapan saja kalau lupa artinya.
               </p>
             </div>
             <div className="rounded-xl bg-[#FAF8F4] p-3.5 ring-1 ring-[#EAE5DC]">
-              <span className="font-mono text-[10px] font-bold text-[#15803D]">LANGKAH 02</span>
-              <p className="mt-1 text-xs font-bold text-[#141311]">Baca Berita &amp; Dampaknya</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#4E4A44]">
-                Klik berita mana saja untuk membaca <strong>Artinya Buat Pasar</strong> + kamus
-                istilah otomatis di dalamnya.
+              <span className="font-mono text-[10px] font-bold text-[#15803D]">02 · BERITA &amp; DAMPAK</span>
+              <p className="mt-1 text-xs leading-relaxed text-[#3C3934]">
+                Klik berita mana saja untuk baca kotak <strong>Artinya Buat Pasar</strong> + kamus
+                istilah asing otomatis di dalamnya.
               </p>
             </div>
             <div className="rounded-xl bg-[#FAF8F4] p-3.5 ring-1 ring-[#EAE5DC]">
-              <span className="font-mono text-[10px] font-bold text-[#1E3A5F]">LANGKAH 03</span>
-              <p className="mt-1 text-xs font-bold text-[#141311]">Analisis &amp; Simulasi Lot</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#4E4A44]">
-                Klik simbol saham/kurs (mis. <strong>BBCA</strong>) untuk analisis 10 detik, atau
-                coba tab <strong>Simulasi Pemula</strong>.
+              <span className="font-mono text-[10px] font-bold text-[#1E3A5F]">03 · ANALISIS &amp; SIMULASI</span>
+              <p className="mt-1 text-xs leading-relaxed text-[#3C3934]">
+                Klik kode saham (mis. <strong>BBCA</strong>) untuk analisis 10 detik, atau coba tab{' '}
+                <strong>Simulasi Pemula</strong>.
               </p>
             </div>
           </div>
         </section>
       )}
 
-      {/* 3. Front Page Split: Lead Story Card (7 cols) + Agenda Ekonomi Card (5 cols) */}
+      {/* 2. Above-the-Fold Magazine Hero: Lead Story (8 cols) + Unified Briefing/Calendar Sidebar (4 cols) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Lead Story */}
-        <article className="editorial-card group flex flex-col overflow-hidden rounded-2xl lg:col-span-7">
+        <article className="editorial-card group flex flex-col overflow-hidden rounded-2xl lg:col-span-8">
           {featured && featuredImpact ? (
             <>
               <button
@@ -354,7 +292,7 @@ export function NewsBriefingHub({
                 <ArticleCover article={featured} featured />
               </button>
 
-              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -400,49 +338,43 @@ export function NewsBriefingHub({
                     onClick={() => onOpenArticle(featured)}
                     className="mt-3 block text-left"
                   >
-                    <h3 className="text-balance font-serif text-2xl font-bold leading-snug text-[#141311] transition group-hover:text-[#9B1C31]">
+                    <h2 className="text-balance font-serif text-2xl font-bold leading-snug text-[#141311] transition group-hover:text-[#9B1C31] sm:text-3xl">
                       {featured.title}
-                    </h3>
+                    </h2>
                   </button>
 
-                  <p className="text-pretty mt-2.5 text-sm leading-relaxed text-[#4E4A44]">
+                  <p className="text-pretty mt-3 text-sm leading-relaxed text-[#4E4A44]">
                     {featured.summary}
                   </p>
 
                   {/* Artinya Buat Pasar */}
-                  <div className="mt-4 rounded-xl border-l-4 border-[#9B1C31] bg-[#FAF8F4] px-4 py-3 ring-1 ring-[#EAE5DC]">
+                  <div className="mt-5 rounded-xl border-l-4 border-[#9B1C31] bg-[#FAF8F4] px-4 py-3 ring-1 ring-[#EAE5DC]">
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#9B1C31]">
-                      Artinya Buat Pasar (Bahasa Sederhana)
+                      Artinya Buat Pasar
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#3C3934]">
                       {featuredImpact.takeaway}
                     </p>
                   </div>
-
-                  {featured.relatedSymbols.length > 0 && (
-                    <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs text-[#6E6960]">Aset terkait:</span>
-                      {featured.relatedSymbols.map((sym) => (
-                        <button
-                          key={sym}
-                          type="button"
-                          onClick={() => handleSymbolClick(sym)}
-                          className="rounded-md border border-[#E5E0D6] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#141311] transition hover:border-[#141311] hover:bg-[#141311] hover:text-white"
-                        >
-                          {sym}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE5DC] pt-4 text-xs">
-                  <div className="text-[#6E6960]">
+                  <div className="flex flex-wrap items-center gap-2 text-[#6E6960]">
                     <span className="font-semibold text-[#141311]">{featured.source}</span>
-                    <span className="mx-1.5">·</span>
+                    <span>·</span>
                     <span className="font-mono text-[11px]">
                       {formatRelativeWib(featured.publishedAt)}
                     </span>
+                    {featured.relatedSymbols.slice(0, 2).map((sym) => (
+                      <button
+                        key={sym}
+                        type="button"
+                        onClick={() => handleSymbolClick(sym)}
+                        className="rounded border border-[#E5E0D6] bg-[#FAF8F4] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#141311] hover:border-[#141311] hover:bg-[#141311] hover:text-white"
+                      >
+                        {sym}
+                      </button>
+                    ))}
                   </div>
 
                   <button
@@ -450,7 +382,7 @@ export function NewsBriefingHub({
                     onClick={() => onOpenArticle(featured)}
                     className="inline-flex items-center gap-1 rounded-lg bg-[#141311] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F4] transition hover:bg-[#9B1C31]"
                   >
-                    Baca Ringkas &amp; Istilah
+                    Baca Ringkas
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -468,59 +400,107 @@ export function NewsBriefingHub({
           )}
         </article>
 
-        {/* Agenda Ekonomi Penting */}
-        <aside className="editorial-card flex flex-col rounded-2xl p-5 sm:p-6 lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-[#EAE5DC] pb-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF8F4] text-[#9B1C31] ring-1 ring-[#E5E0D6]">
-                <CalendarClock className="h-4 w-4" />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-bold text-[#141311]">
-                  Agenda Ekonomi Penting
-                </h3>
-                <p className="text-[11px] text-[#6E6960]">
-                  Katalis rutin penggerak IHSG, saham global, &amp; Rupiah
-                </p>
-              </div>
-            </div>
+        {/* Unified Editorial Sidebar: Ringkasan Pasar + Agenda Ekonomi (Zero Stacking) */}
+        <aside className="flex flex-col overflow-hidden rounded-2xl bg-[#171614] text-[#FAF8F4] shadow-md lg:col-span-4">
+          {/* Segmented Sidebar Tabs */}
+          <div className="grid grid-cols-2 border-b border-white/10 bg-[#1F1E1B] p-1.5">
+            <button
+              type="button"
+              onClick={() => setSidebarTab('briefing')}
+              className={`rounded-lg py-2 text-xs font-semibold transition ${
+                sidebarTab === 'briefing'
+                  ? 'bg-[#FAF8F4] text-[#141311] shadow-xs'
+                  : 'text-[#A8A297] hover:text-white'
+              }`}
+            >
+              Ringkasan Hari Ini
+            </button>
+            <button
+              type="button"
+              onClick={() => setSidebarTab('calendar')}
+              className={`rounded-lg py-2 text-xs font-semibold transition ${
+                sidebarTab === 'calendar'
+                  ? 'bg-[#FAF8F4] text-[#141311] shadow-xs'
+                  : 'text-[#A8A297] hover:text-white'
+              }`}
+            >
+              Agenda Ekonomi
+            </button>
           </div>
 
-          <div className="mt-3 flex flex-1 flex-col divide-y divide-[#EFECE4]">
-            {ECONOMIC_CALENDAR.map((ev) => (
-              <div key={ev.id} className="py-3 first:pt-1 last:pb-0">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-bold text-[#141311]">{ev.title}</p>
-                  <span
-                    className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${
-                      ev.impact === 'Tinggi'
-                        ? 'bg-[#FCEAEA] text-[#991B1B]'
-                        : 'bg-[#FBF1DF] text-[#7C3F00]'
-                    }`}
-                  >
-                    Dampak {ev.impact}
-                  </span>
-                </div>
-                <p className="mt-0.5 font-mono text-[10px] text-[#6E6960]">
-                  {ev.region} · {ev.scheduleLabel}
+          {sidebarTab === 'briefing' ? (
+            <div className="editorial-dot-grid flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#E5A3AD]">
+                  Intisari Pasar
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#4E4A44]">{ev.whyItMatters}</p>
+                <h3 className="text-balance mt-2 font-serif text-xl font-bold leading-snug text-[#FAF8F4]">
+                  {briefing.headline}
+                </h3>
+                <p className="text-pretty mt-2.5 text-xs leading-relaxed text-[#C9C3B8]">
+                  {briefing.summary}
+                </p>
+
+                <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4">
+                  {briefing.keyPoints.map((point) => (
+                    <div
+                      key={point}
+                      className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs leading-relaxed text-[#E2DDD4]"
+                    >
+                      {point}
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
+
+              <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
+                <span className="text-[#8C867B]">Bingung istilah pasar?</span>
+                <button
+                  type="button"
+                  onClick={onOpenGlossary}
+                  className="font-semibold text-[#F3B5BF] transition hover:text-white"
+                >
+                  Buka Kamus →
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-col divide-y divide-white/10 overflow-y-auto p-5">
+              {ECONOMIC_CALENDAR.map((ev) => (
+                <div key={ev.id} className="py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs font-bold text-[#FAF8F4]">{ev.title}</p>
+                    <span
+                      className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
+                        ev.impact === 'Tinggi'
+                          ? 'bg-rose-500/20 text-rose-300'
+                          : 'bg-amber-500/20 text-amber-200'
+                      }`}
+                    >
+                      {ev.impact}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 font-mono text-[10px] text-[#9E988D]">
+                    {ev.region} · {ev.scheduleLabel}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#C9C3B8]">{ev.whyItMatters}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </aside>
       </div>
 
-      {/* 4. Curated News Directory */}
-      <section className="flex flex-col gap-5">
-        <div className="editorial-card rounded-2xl p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* 3. Airy, Frameless Editorial Filter Bar + 3-Column Magazine Grid */}
+      <section className="flex flex-col gap-6 pt-2">
+        <div className="flex flex-col gap-4 border-b border-[#DFD9CE] pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-serif text-2xl font-bold text-[#141311]">
-                Berita &amp; Informasi Pasar Terupdate
+                Berita Pasar Terupdate
               </h2>
               <p className="mt-0.5 text-xs text-[#6E6960]">
-                Sumber aktif: {sourcesActive.slice(0, 5).join(', ')}
+                Live dari {sourcesActive.slice(0, 5).join(', ')}
                 {sourcesActive.length > 5 ? ` +${sourcesActive.length - 5} lainnya` : ''}
               </p>
             </div>
@@ -537,7 +517,7 @@ export function NewsBriefingHub({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE4] pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {CATEGORY_TABS.map((tab) => {
                 const count =
@@ -556,17 +536,17 @@ export function NewsBriefingHub({
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       active
                         ? 'bg-[#141311] text-[#FAF8F4] shadow-xs'
-                        : 'bg-[#F5F3EE] text-[#4E4A44] hover:bg-[#EAE5DC] hover:text-[#141311]'
+                        : 'bg-white text-[#4E4A44] ring-1 ring-[#E5E0D6] hover:text-[#141311]'
                     }`}
                   >
                     <span>{tab.label}</span>
-                    <span className="font-mono text-[10px] opacity-75">{count}</span>
+                    <span className="font-mono text-[10px] opacity-70">{count}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex items-center gap-1 rounded-lg bg-[#F5F3EE] p-1 text-[11px]">
+            <div className="flex items-center gap-1 rounded-lg bg-[#EAE5DC] p-0.5 text-[11px]">
               {(
                 [
                   { id: 'id', label: 'Indonesia' },
@@ -581,7 +561,7 @@ export function NewsBriefingHub({
                   className={`rounded-md px-2.5 py-1 font-semibold transition ${
                     language === lang.id
                       ? 'bg-white text-[#141311] shadow-xs'
-                      : 'text-[#6E6960] hover:text-[#141311]'
+                      : 'text-[#5C574F] hover:text-[#141311]'
                   }`}
                 >
                   {lang.label}
@@ -591,9 +571,9 @@ export function NewsBriefingHub({
           </div>
         </div>
 
-        {/* Magazine 3-Column News Grid */}
+        {/* Breathing 3-Column Magazine Grid */}
         {gridArticles.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {gridArticles.map((article) => {
               const isSaved = bookmarkedIds.includes(article.id);
               const impact = explainNewsImpact(article);
@@ -611,7 +591,7 @@ export function NewsBriefingHub({
                     <ArticleCover article={article} />
                   </button>
 
-                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                  <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
