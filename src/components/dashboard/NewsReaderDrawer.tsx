@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, BookmarkCheck, BookOpen, ExternalLink, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, BookOpen, Check, Copy, ExternalLink, X } from 'lucide-react';
 import type { MarketAsset, NewsArticle } from '@/lib/types';
 import {
   detectGlossaryTermsInText,
@@ -35,10 +35,12 @@ export function NewsReaderDrawer({
 }: NewsReaderDrawerProps) {
   const [expandedTerm, setExpandedTerm] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setExpandedTerm(null);
     setImgFailed(false);
+    setCopied(false);
   }, [article?.id]);
 
   useEffect(() => {
@@ -67,6 +69,25 @@ export function NewsReaderDrawer({
       )
     )
     .filter((a): a is MarketAsset => Boolean(a));
+
+  const handleCopySummary = async () => {
+    const shareText = [
+      article.title,
+      `Sumber: ${article.source} (${formatRelativeWib(article.publishedAt)})`,
+      '',
+      `Artinya Buat Pasar: ${impact.takeaway}`,
+      '',
+      `Baca selengkapnya: ${article.url}`,
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
 
   return (
     <div
@@ -250,28 +271,48 @@ export function NewsReaderDrawer({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between gap-3 border-t border-[#EAE5DC] bg-[#FAF8F4] px-6 py-4">
-          <button
-            type="button"
-            onClick={() => onToggleBookmark(article.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
-              isBookmarked
-                ? 'border-[#9B1C31]/30 bg-[#FCEAEA] text-[#9B1C31]'
-                : 'border-[#E5E0D6] bg-white text-[#3C3934] hover:border-[#141311] hover:text-[#141311]'
-            }`}
-          >
-            {isBookmarked ? (
-              <>
-                <BookmarkCheck className="h-4 w-4" />
-                Tersimpan
-              </>
-            ) : (
-              <>
-                <Bookmark className="h-4 w-4" />
-                Simpan Bacaan
-              </>
-            )}
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#EAE5DC] bg-[#FAF8F4] px-6 py-4">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onToggleBookmark(article.id)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                isBookmarked
+                  ? 'border-[#9B1C31]/30 bg-[#FCEAEA] text-[#9B1C31]'
+                  : 'border-[#E5E0D6] bg-white text-[#3C3934] hover:border-[#141311] hover:text-[#141311]'
+              }`}
+            >
+              {isBookmarked ? (
+                <>
+                  <BookmarkCheck className="h-4 w-4" />
+                  Tersimpan
+                </>
+              ) : (
+                <>
+                  <Bookmark className="h-4 w-4" />
+                  Simpan
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopySummary()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E0D6] bg-white px-3 py-2 text-xs font-semibold text-[#3C3934] transition hover:border-[#141311] hover:text-[#141311]"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#15803D]" />
+                  <span className="text-[#15803D]">Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Salin Ringkasan</span>
+                </>
+              )}
+            </button>
+          </div>
 
           <a
             href={article.url}
