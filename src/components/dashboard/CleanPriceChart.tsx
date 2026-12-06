@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Loader2, TrendingUp } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import type { Candle, MarketAsset, Timeframe } from '@/lib/types';
 import { formatAssetPrice } from '@/lib/trading-math';
 
@@ -66,7 +66,7 @@ export function CleanPriceChart({
   const width = 760;
   const height = 280;
   const padTop = 18;
-  const padRight = 72;
+  const padRight = 74;
   const padBottom = 26;
   const padLeft = 10;
   const plotW = width - padLeft - padRight;
@@ -92,7 +92,7 @@ export function CleanPriceChart({
   }, [candles]);
 
   const isPositive = periodChangePct >= 0;
-  const strokeColor = isPositive ? '#10B981' : '#EF4444';
+  const strokeColor = isPositive ? '#166534' : '#991B1B';
 
   const xOf = (i: number) =>
     candles.length <= 1 ? padLeft + plotW / 2 : padLeft + (i / (candles.length - 1)) * plotW;
@@ -133,30 +133,27 @@ export function CleanPriceChart({
   }, [candles]);
 
   return (
-    <section className="data-card flex flex-col rounded-2xl p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/10 pb-3">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-sky-400" />
-          <div>
-            <h3 className="text-sm font-semibold text-slate-100">
-              Grafik Pergerakan Harga ({asset.displaySymbol})
-            </h3>
-            <p className="text-[11px] text-slate-400">
-              Interval {timeframe} · Sumber: {source === 'live' ? asset.dataSource : 'Snapshot'}
-            </p>
-          </div>
+    <section className="editorial-panel flex flex-col p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171614] pb-3">
+        <div>
+          <h3 className="font-serif text-lg font-bold text-[#171614]">
+            Grafik Pergerakan Harga ({asset.displaySymbol})
+          </h3>
+          <p className="text-[11px] text-[#6F695F]">
+            Interval {timeframe} · Sumber: {source === 'live' ? asset.dataSource : 'Snapshot'}
+          </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl bg-[#0D1119] p-1">
+        <div className="flex items-center gap-1 border border-[#D6CEC0] bg-[#F6F1E7] p-0.5">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf.id}
               type="button"
               onClick={() => onTimeframeChange(tf.id)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              className={`px-2.5 py-1 text-xs font-medium transition ${
                 timeframe === tf.id
-                  ? 'bg-sky-400/15 text-sky-200'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#171614] text-[#FBF8F2]'
+                  : 'text-[#4A463F] hover:text-[#171614]'
               }`}
             >
               {tf.label}
@@ -169,31 +166,31 @@ export function CleanPriceChart({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         {activePoint ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
-            <span className="text-slate-400">
-              Waktu (WIB):{' '}
-              <strong className="font-medium text-slate-200">
+            <span className="text-[#6F695F]">
+              WIB:{' '}
+              <strong className="font-semibold text-[#171614]">
                 {formatWibShort(activePoint.time, timeframe)}
               </strong>
             </span>
-            <span className="text-slate-400">
+            <span className="text-[#6F695F]">
               Harga:{' '}
-              <strong className="font-semibold text-slate-100">
+              <strong className="font-bold text-[#171614]">
                 {formatAssetPrice(activePoint.close, asset.category, asset.quoteCurrency)}
               </strong>
             </span>
-            <span className="text-slate-400">
-              Rentang Bar:{' '}
-              <strong className="font-normal text-slate-300">
+            <span className="text-[#6F695F]">
+              Rentang:{' '}
+              <strong className="font-normal text-[#3F3B35]">
                 {formatAxisLabel(activePoint.low, asset)} – {formatAxisLabel(activePoint.high, asset)}
               </strong>
             </span>
           </div>
         ) : (
-          <span className="text-slate-500">Data riwayat belum tersedia</span>
+          <span className="text-[#6F695F]">Data riwayat belum tersedia</span>
         )}
         <span
-          className={`font-mono text-xs font-semibold tabular-nums ${
-            isPositive ? 'text-emerald-400' : 'text-rose-400'
+          className={`font-mono text-xs font-bold tabular-nums ${
+            isPositive ? 'text-[#166534]' : 'text-[#991B1B]'
           }`}
         >
           Periode: {isPositive ? '+' : ''}
@@ -201,13 +198,13 @@ export function CleanPriceChart({
         </span>
       </div>
 
-      {/* Clean Area Line SVG */}
-      <div className="relative mt-2.5 overflow-hidden rounded-xl bg-[#0D1119] ring-1 ring-slate-400/10">
+      {/* Editorial Ink Area Chart */}
+      <div className="relative mt-3 border border-[#D6CEC0] bg-[#F6F1E7]">
         {loading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0D1119]/70 backdrop-blur-[2px]">
-            <div className="flex items-center gap-2 rounded-lg border border-slate-400/15 bg-[#151C28] px-3 py-1.5 text-xs text-slate-300">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
-              Memuat data harga {asset.displaySymbol}...
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#F6F1E7]/80">
+            <div className="flex items-center gap-2 border border-[#D6CEC0] bg-[#FBF8F2] px-3 py-1.5 text-xs text-[#171614]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#8B2635]" />
+              Memuat grafik {asset.displaySymbol}...
             </div>
           </div>
         )}
@@ -219,8 +216,8 @@ export function CleanPriceChart({
           onMouseLeave={() => setHoverIdx(null)}
         >
           <defs>
-            <linearGradient id="cleanAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
+            <linearGradient id="editorialAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={strokeColor} stopOpacity="0.16" />
               <stop offset="100%" stopColor={strokeColor} stopOpacity="0.01" />
             </linearGradient>
           </defs>
@@ -235,13 +232,13 @@ export function CleanPriceChart({
                   y1={y}
                   x2={padLeft + plotW}
                   y2={y}
-                  stroke="rgba(148, 163, 184, 0.08)"
-                  strokeDasharray="3 4"
+                  stroke="#D6CEC0"
+                  strokeDasharray="2 3"
                 />
                 <text
                   x={padLeft + plotW + 8}
                   y={y + 3.5}
-                  fill="#64748B"
+                  fill="#6F695F"
                   fontSize="10"
                   fontFamily="var(--font-jetbrains), monospace"
                 >
@@ -251,7 +248,7 @@ export function CleanPriceChart({
             );
           })}
 
-          {areaPath && <path d={areaPath} fill="url(#cleanAreaGrad)" />}
+          {areaPath && <path d={areaPath} fill="url(#editorialAreaGrad)" />}
           {linePath && (
             <path
               d={linePath}
@@ -269,7 +266,8 @@ export function CleanPriceChart({
                 y1={padTop}
                 x2={xOf(hoverIdx)}
                 y2={padTop + plotH}
-                stroke="rgba(226, 232, 240, 0.22)"
+                stroke="#171614"
+                strokeOpacity="0.3"
                 strokeDasharray="3 3"
               />
               <circle
@@ -277,7 +275,7 @@ export function CleanPriceChart({
                 cy={yOf(activePoint.close)}
                 r={4}
                 fill={strokeColor}
-                stroke="#0D1119"
+                stroke="#FBF8F2"
                 strokeWidth={2}
               />
             </g>
@@ -289,7 +287,7 @@ export function CleanPriceChart({
               x={xOf(idx)}
               y={height - 7}
               textAnchor="middle"
-              fill="#64748B"
+              fill="#6F695F"
               fontSize="10"
               fontFamily="var(--font-jetbrains), monospace"
             >

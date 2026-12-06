@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0f141c;
-  --bg-surface: #151c28;
-  --bg-elevated: #1a2232;
-  --border-subtle: rgba(148, 163, 184, 0.12);
-  --text-primary: #e6ecf5;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --bull: #10b981;
-  --bear: #ef4444;
-  --accent: #38bdf8;
+  --paper-bg: #f6f1e7;
+  --paper-surface: #fbf8f2;
+  --paper-tint: #ede6d8;
+  --rule: #d6cec0;
+  --rule-strong: #171614;
+  --ink: #171614;
+  --ink-body: #3f3b35;
+  --ink-muted: #6f695f;
+  --claret: #8b2635;
+  --bull: #166534;
+  --bear: #991b1b;
 }
 
 @theme inline {
+  --font-serif: var(--font-serif), Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -24,8 +26,8 @@
 
 html,
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: var(--paper-bg);
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -36,64 +38,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.data-card,
-.terminal-panel {
-  background: rgba(21, 28, 40, 0.92);
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(10px);
+.editorial-panel {
+  background-color: var(--paper-surface);
+  border: 1px solid var(--rule);
 }
 
-.data-input,
-.terminal-input {
-  background: rgba(13, 17, 25, 0.9);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+.editorial-input {
+  background-color: var(--paper-surface);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  transition: border-color 150ms ease;
 }
 
-.data-input:focus,
-.terminal-input:focus {
+.editorial-input:focus {
   outline: none;
-  border-color: rgba(56, 189, 248, 0.5);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.12);
-}
-
-/* Fix browser autofill white/blue box on dark inputs */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-textarea:-webkit-autofill,
-select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #0d1119 inset !important;
-  -webkit-text-fill-color: #e6ecf5 !important;
-  caret-color: #e6ecf5;
-  transition: background-color 9999s ease-in-out 0s;
-}
-
-@keyframes tickFlashUp {
-  0% {
-    background-color: rgba(16, 185, 129, 0.18);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
-
-@keyframes tickFlashDown {
-  0% {
-    background-color: rgba(239, 68, 68, 0.18);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
-
-.tick-up {
-  animation: tickFlashUp 650ms ease-out;
-}
-
-.tick-down {
-  animation: tickFlashDown 650ms ease-out;
+  border-color: var(--ink);
 }
 
 ::-webkit-scrollbar {
@@ -106,10 +65,9 @@ select:-webkit-autofill {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.18);
-  border-radius: 9999px;
+  background: rgba(23, 22, 20, 0.2);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.32);
+  background: rgba(23, 22, 20, 0.35);
 }

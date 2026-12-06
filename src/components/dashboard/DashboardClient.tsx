@@ -1,14 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  BarChart3,
-  BookOpen,
-  Calculator,
-  Globe2,
-  Newspaper,
-  RefreshCw,
-} from 'lucide-react';
+import { BookOpen, RefreshCw } from 'lucide-react';
 import type { Candle, MarketAsset, NewsArticle, Timeframe } from '@/lib/types';
 import { BenchmarkStrip } from './BenchmarkStrip';
 import { NewsBriefingHub } from './NewsBriefingHub';
@@ -27,16 +20,16 @@ interface DashboardClientProps {
   initialCandleSource: string;
 }
 
-type DashboardView = 'news' | 'markets' | 'rates' | 'simulator';
+type DashboardView = 'news' | 'markets' | 'simulator' | 'rates';
 
 const FAVORITES_KEY = 'ryuwi_data_favorites_v2';
 const BOOKMARKS_KEY = 'ryuwi_news_bookmarks_v1';
 
-const NAV_TABS: Array<{ id: DashboardView; label: string; icon: typeof Newspaper }> = [
-  { id: 'news', label: 'Berita & Briefing', icon: Newspaper },
-  { id: 'markets', label: 'Saham & Forex', icon: BarChart3 },
-  { id: 'simulator', label: 'Simulasi Pemula', icon: Calculator },
-  { id: 'rates', label: 'Kurs & Jadwal', icon: Globe2 },
+const NAV_TABS: Array<{ id: DashboardView; label: string }> = [
+  { id: 'news', label: 'Berita & Briefing' },
+  { id: 'markets', label: 'Saham & Forex' },
+  { id: 'simulator', label: 'Simulasi Pemula' },
+  { id: 'rates', label: 'Kurs & Jadwal Bursa' },
 ];
 
 function formatWibClock(date: Date): string {
@@ -48,6 +41,16 @@ function formatWibClock(date: Date): string {
       hour12: false,
     }) + ' WIB'
   );
+}
+
+function formatEditorialDate(date: Date): string {
+  return date.toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 export function DashboardClient({
@@ -63,7 +66,6 @@ export function DashboardClient({
   const [sourcesActive, setSourcesActive] = useState<string[]>(initialSources);
 
   const [selectedSymbol, setSelectedSymbol] = useState<string>('IHSG');
-  const [showChartPanel, setShowChartPanel] = useState<boolean>(true);
   const [timeframe, setTimeframe] = useState<Timeframe>('1d');
   const [candles, setCandles] = useState<Candle[]>(initialCandles);
   const [candleSource, setCandleSource] = useState<string>(initialCandleSource);
@@ -81,10 +83,13 @@ export function DashboardClient({
   const [glossaryOpen, setGlossaryOpen] = useState<boolean>(false);
 
   const [refreshing, setRefreshing] = useState(false);
-  const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>('Live');
+  const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>('');
+  const [todayLabel, setTodayLabel] = useState<string>('Edisi Pasar Hari Ini');
 
   useEffect(() => {
-    setLastUpdatedLabel(formatWibClock(new Date()));
+    const now = new Date();
+    setLastUpdatedLabel(formatWibClock(now));
+    setTodayLabel(formatEditorialDate(now));
     try {
       const savedFavs = window.localStorage.getItem(FAVORITES_KEY);
       if (savedFavs) {
@@ -161,7 +166,6 @@ export function DashboardClient({
     }
   }, []);
 
-  // Gentle auto-sync every 60 seconds
   useEffect(() => {
     const id = window.setInterval(() => {
       void refreshAll(false);
@@ -191,7 +195,6 @@ export function DashboardClient({
 
   const handleInspectAsset = (symbol: string) => {
     setSelectedSymbol(symbol);
-    setShowChartPanel(true);
     setActiveView('markets');
     void fetchCandlesFor(symbol, timeframe);
     if (typeof window !== 'undefined') {
@@ -219,85 +222,87 @@ export function DashboardClient({
   if (!activeAsset) return null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0F141C] text-[#E6ECF5]">
-      {/* Editorial Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-400/10 bg-[#0F141C]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-400/10 text-sky-300">
-              <Newspaper className="h-4 w-4" />
+    <div className="flex min-h-screen flex-col bg-[#F6F1E7] text-[#171614]">
+      {/* Editorial Broadsheet Masthead */}
+      <header className="bg-[#F6F1E7]">
+        {/* Top Utility Strip */}
+        <div className="border-b border-[#D6CEC0]">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px] text-[#6F695F] sm:px-6">
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-[#3F3B35]">{todayLabel}</span>
+              {lastUpdatedLabel && (
+                <>
+                  <span>·</span>
+                  <span className="font-mono">Pembaruan {lastUpdatedLabel}</span>
+                </>
+              )}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-semibold tracking-tight text-slate-100 sm:text-base">
-                  RYUWI Market Brief
-                </h1>
-                <span className="hidden rounded-md border border-emerald-400/25 bg-emerald-400/10 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline">
-                  IDX · GLOBAL · FX
-                </span>
-              </div>
-              <p className="hidden text-[11px] text-slate-400 sm:block">
-                Berita &amp; Informasi Saham Indonesia, Global, dan Forex yang Mudah Dipahami
-              </p>
+
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setGlossaryOpen(true)}
+                className="inline-flex items-center gap-1.5 font-medium text-[#171614] underline-offset-4 transition hover:text-[#8B2635] hover:underline"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Kamus Istilah Pasar</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void refreshAll(true)}
+                disabled={refreshing}
+                className="inline-flex items-center gap-1.5 font-medium text-[#3F3B35] transition hover:text-[#171614] disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin text-[#8B2635]' : ''}`} />
+                <span>Perbarui</span>
+              </button>
             </div>
           </div>
+        </div>
 
+        {/* Masthead Title */}
+        <div className="mx-auto max-w-[1320px] px-4 py-5 text-center sm:px-6 sm:py-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#8B2635]">
+            Saham Indonesia (IDX) · Pasar Global · Valuta Asing
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-[#171614] sm:text-4xl">
+            RYUWI Market Brief
+          </h1>
+          <p className="mt-1 text-xs text-[#6F695F]">
+            Berita pasar terupdate dan analisis sederhana yang mudah dipahami pembaca Indonesia
+          </p>
+        </div>
+
+        {/* Section Navigation Bar (Sticky) */}
+        <div className="sticky top-0 z-30 border-y-2 border-t border-b-[#171614] border-t-[#D6CEC0] bg-[#F6F1E7]/95 backdrop-blur-xs">
           <nav
-            aria-label="Navigasi dashboard"
-            className="order-3 flex w-full items-center gap-1 rounded-xl border border-slate-400/10 bg-[#151C28] p-1 sm:order-2 sm:w-auto"
+            aria-label="Navigasi utama"
+            className="mx-auto flex max-w-[1320px] items-center justify-start gap-6 overflow-x-auto px-4 sm:justify-center sm:px-6"
           >
             {NAV_TABS.map((tab) => {
-              const Icon = tab.icon;
               const isActive = activeView === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveView(tab.id)}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition sm:flex-initial ${
+                  className={`shrink-0 border-b-2 py-3 text-xs font-semibold uppercase tracking-[0.08em] transition ${
                     isActive
-                      ? 'bg-sky-400/15 text-sky-200 shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'border-[#8B2635] text-[#8B2635]'
+                      : 'border-transparent text-[#4A463F] hover:text-[#171614]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
           </nav>
-
-          <div className="order-2 flex items-center gap-2 sm:order-3">
-            <span className="hidden font-mono text-[11px] text-slate-500 lg:inline">
-              Update {lastUpdatedLabel}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setGlossaryOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/25 bg-sky-400/10 px-2.5 py-1.5 text-xs font-medium text-sky-200 transition hover:bg-sky-400/20"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Kamus</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void refreshAll(true)}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/15 bg-[#151C28] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-400/30 hover:text-slate-100 disabled:opacity-60"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-sky-400' : ''}`}
-              />
-              <span className="hidden sm:inline">Perbarui</span>
-            </button>
-          </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 p-4 sm:p-6">
+      {/* Main Broadsheet Container */}
+      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
         {(activeView === 'news' || activeView === 'markets') && (
           <BenchmarkStrip assets={assets} onSelectAsset={handleInspectAsset} />
         )}
@@ -316,21 +321,19 @@ export function DashboardClient({
         )}
 
         {activeView === 'markets' && (
-          <div className="flex flex-col gap-5">
-            {showChartPanel && (
-              <AssetAnalyticsView
-                assets={assets}
-                activeAsset={activeAsset}
-                candles={candles}
-                timeframe={timeframe}
-                candleSource={candleSource}
-                chartLoading={chartLoading}
-                isStarred={favorites.includes(activeAsset.symbol)}
-                onSelectAsset={handleSelectAssetInAnalytics}
-                onTimeframeChange={handleTimeframeChange}
-                onToggleFavorite={toggleFavorite}
-              />
-            )}
+          <div className="flex flex-col gap-8">
+            <AssetAnalyticsView
+              assets={assets}
+              activeAsset={activeAsset}
+              candles={candles}
+              timeframe={timeframe}
+              candleSource={candleSource}
+              chartLoading={chartLoading}
+              isStarred={favorites.includes(activeAsset.symbol)}
+              onSelectAsset={handleSelectAssetInAnalytics}
+              onTimeframeChange={handleTimeframeChange}
+              onToggleFavorite={toggleFavorite}
+            />
             <MarketDataTable
               assets={assets}
               selectedSymbol={activeAsset.symbol}
@@ -347,13 +350,16 @@ export function DashboardClient({
         {activeView === 'rates' && <CrossRatesView assets={assets} />}
       </main>
 
-      <footer className="border-t border-slate-400/10 bg-[#0F141C]">
-        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-4 text-center text-[11px] text-slate-500 sm:flex-row sm:px-6 sm:text-left">
+      {/* Editorial Colophon Footer */}
+      <footer className="mt-8 border-t-2 border-[#171614] bg-[#EDE6D8]/60">
+        <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-4 py-5 text-center text-[11px] text-[#6F695F] sm:flex-row sm:px-6 sm:text-left">
           <p>
-            Seluruh berita &amp; data pasar disajikan untuk tujuan informasi dan edukasi. Bukan
-            nasihat keuangan atau ajakan transaksi.
+            Seluruh berita, data harga, dan simulasi disediakan untuk tujuan informasi dan edukasi
+            publik. Bukan nasihat keuangan atau ajakan transaksi.
           </p>
-          <p className="font-mono text-slate-400">RYUWI Market Brief · Crafted by Rasya</p>
+          <p className="font-serif text-xs font-semibold text-[#171614]">
+            RYUWI Market Brief · Disusun oleh Rasya
+          </p>
         </div>
       </footer>
 

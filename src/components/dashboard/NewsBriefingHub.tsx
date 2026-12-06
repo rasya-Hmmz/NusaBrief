@@ -1,19 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowUpRight,
-  Bookmark,
-  BookmarkCheck,
-  CalendarClock,
-  Clock,
-  Compass,
-  Lightbulb,
-  Newspaper,
-  Search,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { ArrowUpRight, Bookmark, BookmarkCheck, Search, X } from 'lucide-react';
 import type { MarketAsset, NewsArticle, NewsCategory, NewsLanguage } from '@/lib/types';
 import {
   buildDailyBriefing,
@@ -40,25 +28,16 @@ const GUIDE_DISMISSED_KEY = 'ryuwi_beginner_guide_dismissed_v1';
 
 const CATEGORY_TABS: Array<{ id: CategoryFilter; label: string }> = [
   { id: 'all', label: 'Semua Berita' },
-  { id: 'idx', label: 'Saham Indonesia (IDX)' },
+  { id: 'idx', label: 'Saham Indonesia' },
   { id: 'global', label: 'Saham Global' },
   { id: 'forex', label: 'Forex & Rupiah' },
   { id: 'saved', label: 'Tersimpan' },
 ];
 
-const CATEGORY_BADGE: Record<NewsCategory, { label: string; cls: string }> = {
-  idx: {
-    label: 'Saham IDX',
-    cls: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
-  },
-  global: {
-    label: 'Saham Global',
-    cls: 'border-sky-400/30 bg-sky-400/10 text-sky-300',
-  },
-  forex: {
-    label: 'Forex',
-    cls: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
-  },
+const CATEGORY_LABEL: Record<NewsCategory, string> = {
+  idx: 'Saham IDX',
+  global: 'Saham Global',
+  forex: 'Forex',
 };
 
 export function NewsBriefingHub({
@@ -116,7 +95,6 @@ export function NewsBriefingHub({
     return map;
   }, [assets]);
 
-  // If user switches to Global or Forex tab while language is strictly ID, auto-open all languages so they never see an empty tab
   const handleCategoryChange = (next: CategoryFilter) => {
     setCategory(next);
     if ((next === 'global' || next === 'forex') && language === 'id') {
@@ -155,88 +133,77 @@ export function NewsBriefingHub({
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* 0. Beginner Quick-Start 3-Step Guide (Dismissible) */}
+    <div className="flex flex-col gap-8">
+      {/* 0. Quiet Editorial Reader Guide (Dismissible) */}
       {showGuide && (
-        <section className="rounded-2xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.08] via-[#151C28] to-emerald-500/[0.06] p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-sky-300" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                Baru Pertama Kali di Saham &amp; Forex? Mulai dari 3 Langkah Ini
-              </h2>
-            </div>
+        <section className="border-y border-[#D6CEC0] bg-[#EDE6D8]/70 px-4 py-4 sm:px-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8B2635]">
+              Panduan Singkat Pembaca Baru
+            </p>
             <button
               type="button"
               onClick={dismissGuide}
               aria-label="Sembunyikan panduan pemula"
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+              className="inline-flex items-center gap-1 text-[11px] text-[#6F695F] hover:text-[#171614]"
             >
-              <span>Sembunyikan</span>
+              <span>Tutup</span>
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-400/10 bg-[#0D1119]/80 p-3">
-              <p className="font-mono text-[10px] font-bold text-sky-300">LANGKAH 01</p>
-              <p className="mt-1 text-xs font-semibold text-slate-100">Cek Cuaca Pasar di Atas</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-                Lihat IHSG, S&amp;P 500, dan USD/IDR. Klik ikon <strong className="text-slate-200">?</strong> kapan saja kalau lupa arti angkanya.
+          <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3 md:divide-x md:divide-[#D6CEC0]">
+            <div className="md:pr-4">
+              <p className="font-mono text-[10px] text-[#6F695F]">01 / CUACA PASAR</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#3F3B35]">
+                Cek IHSG, S&amp;P 500, dan USD/IDR di baris atas. Klik ikon <strong>?</strong>{' '}
+                kapan saja untuk membaca artinya dalam bahasa sederhana.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-400/10 bg-[#0D1119]/80 p-3">
-              <p className="font-mono text-[10px] font-bold text-emerald-300">LANGKAH 02</p>
-              <p className="mt-1 text-xs font-semibold text-slate-100">Baca Berita &amp; Dampaknya</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-                Klik <strong className="text-slate-200">Baca Ringkas</strong> di berita mana saja untuk melihat penjelasan dampak ke pasar + kamus istilah otomatis.
+            <div className="md:px-4">
+              <p className="font-mono text-[10px] text-[#6F695F]">02 / BERITA &amp; DAMPAK</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#3F3B35]">
+                Klik berita mana saja untuk membaca <strong>Artinya Buat Pasar</strong> plus
+                penjelasan istilah asing yang muncul di berita tersebut.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-400/10 bg-[#0D1119]/80 p-3">
-              <p className="font-mono text-[10px] font-bold text-amber-300">LANGKAH 03</p>
-              <p className="mt-1 text-xs font-semibold text-slate-100">Lihat Analisis Sederhana</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-                Klik simbol saham/kurs (seperti <strong className="text-slate-200">BBCA</strong> atau <strong className="text-slate-200">USD/IDR</strong>) untuk membaca tren &amp; risiko dalam bahasa sehari-hari.
+            <div className="md:pl-4">
+              <p className="font-mono text-[10px] text-[#6F695F]">03 / ANALISIS &amp; SIMULASI</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#3F3B35]">
+                Klik simbol saham atau kurs (mis. <strong>BBCA</strong>, <strong>USD/IDR</strong>)
+                untuk analisis 10 detik, atau coba tab <strong>Simulasi Pemula</strong>.
               </p>
             </div>
           </div>
         </section>
       )}
 
-      {/* 1. Plain-Indonesian Daily Market Briefing */}
-      <section className="data-card rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-                <Sparkles className="h-3 w-3" />
-                Ringkasan Pasar Hari Ini
-              </span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                  briefing.moodTone === 'bull'
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : briefing.moodTone === 'bear'
-                      ? 'bg-rose-500/15 text-rose-300'
-                      : 'bg-amber-500/15 text-amber-300'
-                }`}
-              >
-                {briefing.mood}
-              </span>
-            </div>
-
-            <h2 className="mt-2.5 text-base font-bold text-slate-50 sm:text-lg">
-              {briefing.headline}
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{briefing.summary}</p>
+      {/* 1. Editorial Morning Briefing Band */}
+      <section className="border-l-4 border-[#8B2635] bg-[#FBF8F2] px-5 py-5 shadow-[inset_0_0_0_1px_#D6CEC0]">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#8B2635]">
+              Ringkasan Pasar Hari Ini
+            </span>
+            <span
+              className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                briefing.moodTone === 'bull'
+                  ? 'text-[#166534]'
+                  : briefing.moodTone === 'bear'
+                    ? 'text-[#991B1B]'
+                    : 'text-[#6F695F]'
+              }`}
+            >
+              · {briefing.mood}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-4 text-xs">
             {!showGuide && (
               <button
                 type="button"
                 onClick={reopenGuide}
-                className="rounded-xl border border-slate-400/15 bg-[#0D1119] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-sky-400/35 hover:text-sky-200"
+                className="text-[#6F695F] underline-offset-4 hover:text-[#171614] hover:underline"
               >
                 Panduan Pemula
               </button>
@@ -244,52 +211,56 @@ export function NewsBriefingHub({
             <button
               type="button"
               onClick={onOpenGlossary}
-              className="shrink-0 rounded-xl border border-slate-400/15 bg-[#0D1119] px-3 py-2 text-xs font-medium text-sky-300 transition hover:border-sky-400/40 hover:bg-sky-400/10"
+              className="font-medium text-[#8B2635] underline-offset-4 hover:underline"
             >
-              Bingung istilah pasar? Buka Kamus →
+              Buka Kamus Istilah →
             </button>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-400/10 pt-3.5 md:grid-cols-3">
-          {briefing.keyPoints.map((point) => (
-            <div
+        <h2 className="mt-2 font-serif text-xl font-bold leading-snug text-[#171614] sm:text-2xl">
+          {briefing.headline}
+        </h2>
+        <p className="mt-2 max-w-4xl text-sm leading-relaxed text-[#3F3B35]">{briefing.summary}</p>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#D6CEC0] pt-3.5 md:grid-cols-3 md:divide-x md:divide-[#D6CEC0]">
+          {briefing.keyPoints.map((point, idx) => (
+            <p
               key={point}
-              className="rounded-xl border border-slate-400/10 bg-[#0D1119]/80 px-3 py-2 text-xs leading-relaxed text-slate-300"
+              className={`text-xs leading-relaxed text-[#4A463F] ${
+                idx === 1 ? 'md:px-4' : idx === 2 ? 'md:pl-4' : 'md:pr-4'
+              }`}
             >
               {point}
-            </div>
+            </p>
           ))}
         </div>
       </section>
 
-      {/* 2. Featured Headline + Economic Calendar Highlights */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Featured Story */}
-        <section className="data-card flex flex-col justify-between rounded-2xl p-5 lg:col-span-7">
+      {/* 2. Front Page: Lead Story (Left) + Economic Calendar Column (Right) */}
+      <div className="grid grid-cols-1 gap-8 border-t-2 border-[#171614] pt-6 lg:grid-cols-12 lg:gap-0 lg:divide-x lg:divide-[#D6CEC0]">
+        {/* Lead Story */}
+        <article className="flex flex-col justify-between lg:col-span-7 lg:pr-8">
           {featured && featuredImpact ? (
             <>
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-md bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
-                      Sorotan Utama
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+                    <span className="font-bold text-[#8B2635]">Sorotan Utama</span>
+                    <span className="text-[#B8AFA0]">/</span>
+                    <span className="font-semibold text-[#171614]">
+                      {CATEGORY_LABEL[featured.category]}
                     </span>
+                    <span className="text-[#B8AFA0]">/</span>
+                    <span className="text-[#6F695F]">{featured.topic}</span>
+                    <span className="text-[#B8AFA0]">/</span>
                     <span
-                      className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${CATEGORY_BADGE[featured.category].cls}`}
-                    >
-                      {CATEGORY_BADGE[featured.category].label}
-                    </span>
-                    <span className="rounded-md border border-slate-400/15 bg-[#0D1119] px-2 py-0.5 text-[10px] text-slate-300">
-                      {featured.topic}
-                    </span>
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`font-semibold ${
                         featuredImpact.tone === 'bull'
-                          ? 'bg-emerald-500/15 text-emerald-300'
+                          ? 'text-[#166534]'
                           : featuredImpact.tone === 'bear'
-                            ? 'bg-rose-500/15 text-rose-300'
-                            : 'bg-slate-800 text-slate-300'
+                            ? 'text-[#991B1B]'
+                            : 'text-[#6F695F]'
                       }`}
                     >
                       {featuredImpact.sentimentLabel}
@@ -300,10 +271,10 @@ export function NewsBriefingHub({
                     type="button"
                     aria-label="Simpan berita utama"
                     onClick={() => onToggleBookmark(featured.id)}
-                    className={`rounded-lg p-1.5 transition ${
+                    className={`p-1 transition ${
                       bookmarkedIds.includes(featured.id)
-                        ? 'text-amber-300'
-                        : 'text-slate-500 hover:text-slate-200'
+                        ? 'text-[#8B2635]'
+                        : 'text-[#8C857B] hover:text-[#171614]'
                     }`}
                   >
                     {bookmarkedIds.includes(featured.id) ? (
@@ -319,33 +290,32 @@ export function NewsBriefingHub({
                   onClick={() => onOpenArticle(featured)}
                   className="mt-3 block text-left"
                 >
-                  <h3 className="text-lg font-bold leading-snug text-slate-50 transition hover:text-sky-300 sm:text-xl">
+                  <h3 className="font-serif text-2xl font-bold leading-tight text-[#171614] transition hover:text-[#8B2635] sm:text-3xl">
                     {featured.title}
                   </h3>
                 </button>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{featured.summary}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[#3F3B35]">{featured.summary}</p>
 
-                {/* Plain-Indonesian "Artinya buat pemula" box */}
-                <div className="mt-4 rounded-xl border border-sky-400/20 bg-sky-500/[0.06] p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300">
-                    <Lightbulb className="h-3.5 w-3.5" />
-                    <span>Artinya Buat Pasar (Bahasa Sederhana)</span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                {/* Editorial Pull-Quote: Artinya Buat Pasar */}
+                <div className="mt-5 border-l-2 border-[#171614] bg-[#EDE6D8]/70 px-4 py-3">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#171614]">
+                    Artinya Buat Pasar (Bahasa Sederhana)
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#3F3B35]">
                     {featuredImpact.takeaway}
                   </p>
                 </div>
 
                 {featured.relatedSymbols.length > 0 && (
-                  <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-slate-500">Cek analisis harga terkait:</span>
+                  <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-[#6F695F]">Aset terkait:</span>
                     {featured.relatedSymbols.map((sym) => (
                       <button
                         key={sym}
                         type="button"
                         onClick={() => handleSymbolClick(sym)}
-                        className="rounded-md border border-slate-400/15 bg-[#0D1119] px-2 py-0.5 font-mono text-[11px] text-sky-300 transition hover:border-sky-400/40"
+                        className="border border-[#D6CEC0] bg-[#FBF8F2] px-2 py-0.5 font-mono text-[11px] font-medium text-[#171614] transition hover:border-[#171614] hover:text-[#8B2635]"
                       >
                         {sym}
                       </button>
@@ -354,12 +324,11 @@ export function NewsBriefingHub({
                 )}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-400/10 pt-3.5">
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <span className="font-semibold text-slate-200">{featured.source}</span>
-                  <span>·</span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px]">
-                    <Clock className="h-3 w-3" />
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#D6CEC0] pt-4 text-xs">
+                <div className="text-[#6F695F]">
+                  <span className="font-semibold text-[#171614]">{featured.source}</span>
+                  <span className="mx-1.5">·</span>
+                  <span className="font-mono text-[11px]">
                     {formatRelativeWib(featured.publishedAt)}
                   </span>
                 </div>
@@ -367,7 +336,7 @@ export function NewsBriefingHub({
                 <button
                   type="button"
                   onClick={() => onOpenArticle(featured)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25"
+                  className="inline-flex items-center gap-1 font-semibold text-[#8B2635] underline-offset-4 hover:underline"
                 >
                   Baca Ringkas &amp; Istilah
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -375,92 +344,78 @@ export function NewsBriefingHub({
               </div>
             </>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <Newspaper className="h-7 w-7 text-slate-600" />
-              <p className="mt-2 text-sm font-medium text-slate-300">
+            <div className="py-12 text-center">
+              <p className="font-serif text-lg text-[#3F3B35]">
                 Belum ada berita untuk filter ini.
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Coba ubah filter bahasa ke <strong className="text-slate-300">Semua</strong> atau ganti kategori di bawah.
+              <p className="mt-1 text-xs text-[#6F695F]">
+                Ubah filter bahasa ke <strong>Semua</strong> atau pilih kategori lain di bawah.
               </p>
             </div>
           )}
-        </section>
+        </article>
 
-        {/* Agenda Ekonomi Penting */}
-        <section className="data-card flex flex-col rounded-2xl p-5 lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-slate-400/10 pb-3">
-            <div className="flex items-center gap-2">
-              <CalendarClock className="h-4 w-4 text-amber-400" />
-              <div>
-                <h3 className="text-sm font-semibold text-slate-100">Agenda Ekonomi Penting</h3>
-                <p className="text-[11px] text-slate-400">
-                  Katalis utama penggerak IHSG, saham global, dan Rupiah
-                </p>
-              </div>
-            </div>
+        {/* Agenda Ekonomi Penting Column */}
+        <aside className="flex flex-col lg:col-span-5 lg:pl-8">
+          <div className="border-b border-[#171614] pb-2">
+            <h3 className="font-serif text-lg font-bold text-[#171614]">Agenda Ekonomi Penting</h3>
+            <p className="text-[11px] text-[#6F695F]">
+              Katalis rutin penggerak IHSG, saham global, dan Rupiah
+            </p>
           </div>
 
-          <div className="mt-3 flex flex-col gap-2.5 overflow-y-auto">
+          <div className="divide-y divide-[#D6CEC0]">
             {ECONOMIC_CALENDAR.map((ev) => (
-              <div
-                key={ev.id}
-                className="rounded-xl border border-slate-400/10 bg-[#0D1119]/85 p-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-slate-100">{ev.title}</p>
+              <div key={ev.id} className="py-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-bold text-[#171614]">{ev.title}</p>
                   <span
-                    className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                      ev.impact === 'Tinggi'
-                        ? 'bg-rose-500/15 text-rose-300'
-                        : 'bg-amber-500/15 text-amber-300'
+                    className={`shrink-0 font-mono text-[10px] font-semibold uppercase ${
+                      ev.impact === 'Tinggi' ? 'text-[#8B2635]' : 'text-[#6F695F]'
                     }`}
                   >
                     Dampak {ev.impact}
                   </span>
                 </div>
-                <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+                <p className="mt-0.5 font-mono text-[10px] text-[#6F695F]">
                   {ev.region} · {ev.scheduleLabel}
                 </p>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
-                  {ev.whyItMatters}
-                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#4A463F]">{ev.whyItMatters}</p>
               </div>
             ))}
           </div>
-        </section>
+        </aside>
       </div>
 
-      {/* 3. Filter, Language Toggle & Curated News Feed */}
-      <section className="data-card rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-col gap-3 border-b border-slate-400/10 pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* 3. Broadsheet News Directory & Filters */}
+      <section className="border-t-2 border-[#171614] pt-6">
+        <div className="flex flex-col gap-4 border-b border-[#D6CEC0] pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-100">
-                Berita &amp; Informasi Pasar Terupdate
+              <h2 className="font-serif text-2xl font-bold text-[#171614]">
+                Berita &amp; Laporan Pasar Terbaru
               </h2>
-              <p className="text-[11px] text-slate-400">
-                Default menampilkan berita Indonesia lebih dulu · Sumber aktif:{' '}
-                {sourcesActive.slice(0, 5).join(', ')}
+              <p className="mt-0.5 text-xs text-[#6F695F]">
+                Sumber terverifikasi: {sourcesActive.slice(0, 5).join(', ')}
                 {sourcesActive.length > 5 ? ` +${sourcesActive.length - 5} lainnya` : ''}
               </p>
             </div>
 
             <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6F695F]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari IHSG, BBCA, The Fed, Rupiah..."
-                className="data-input w-full rounded-xl py-1.5 pl-9 pr-3 text-xs placeholder:text-slate-500"
+                className="editorial-input w-full py-1.5 pl-9 pr-3 text-xs placeholder:text-[#8C857B]"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {/* Category Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Underlined Category Tabs */}
+            <div className="flex flex-wrap items-center gap-5">
               {CATEGORY_TABS.map((tab) => {
                 const count =
                   tab.id === 'saved'
@@ -468,27 +423,28 @@ export function NewsBriefingHub({
                     : tab.id === 'all'
                       ? articles.length
                       : articles.filter((a) => a.category === tab.id).length;
+                const active = category === tab.id;
 
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => handleCategoryChange(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-                      category === tab.id
-                        ? 'border-sky-400/35 bg-sky-400/15 text-sky-200'
-                        : 'border-slate-400/10 bg-[#0D1119] text-slate-400 hover:text-slate-200'
+                    className={`inline-flex items-baseline gap-1.5 border-b-2 pb-1.5 text-xs font-semibold transition ${
+                      active
+                        ? 'border-[#8B2635] text-[#8B2635]'
+                        : 'border-transparent text-[#4A463F] hover:text-[#171614]'
                     }`}
                   >
                     <span>{tab.label}</span>
-                    <span className="font-mono text-[10px] opacity-75">{count}</span>
+                    <span className="font-mono text-[10px] opacity-70">{count}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Language Toggle */}
-            <div className="flex items-center gap-1 rounded-lg border border-slate-400/10 bg-[#0D1119] p-0.5">
+            {/* Clean Editorial Language Switcher */}
+            <div className="flex items-center gap-1 border border-[#D6CEC0] bg-[#FBF8F2] p-0.5 text-[11px]">
               {(
                 [
                   { id: 'id', label: 'Indonesia (ID)' },
@@ -500,10 +456,10 @@ export function NewsBriefingHub({
                   key={lang.id}
                   type="button"
                   onClick={() => setLanguage(lang.id)}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                  className={`px-2.5 py-1 font-medium transition ${
                     language === lang.id
-                      ? 'bg-sky-400/20 text-sky-200'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#171614] text-[#FBF8F2]'
+                      : 'text-[#4A463F] hover:text-[#171614]'
                   }`}
                 >
                   {lang.label}
@@ -513,37 +469,34 @@ export function NewsBriefingHub({
           </div>
         </div>
 
-        {/* Articles Grid */}
+        {/* 3-Column Broadsheet Grid */}
         {gridArticles.length > 0 ? (
-          <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-2 grid grid-cols-1 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
             {gridArticles.map((article) => {
               const isSaved = bookmarkedIds.includes(article.id);
-              const badge = CATEGORY_BADGE[article.category];
               const impact = explainNewsImpact(article);
 
               return (
                 <article
                   key={article.id}
-                  className="group flex flex-col justify-between rounded-xl border border-slate-400/10 bg-[#0D1119]/90 p-4 transition hover:border-sky-400/35"
+                  className="group flex flex-col justify-between border-b border-[#D6CEC0] py-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}
-                        >
-                          {badge.label}
+                      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider">
+                        <span className="font-bold text-[#8B2635]">
+                          {CATEGORY_LABEL[article.category]}
                         </span>
-                        <span className="rounded-md bg-slate-800/80 px-2 py-0.5 text-[10px] text-slate-300">
-                          {article.topic}
-                        </span>
+                        <span className="text-[#B8AFA0]">·</span>
+                        <span className="text-[#6F695F]">{article.topic}</span>
+                        <span className="text-[#B8AFA0]">·</span>
                         <span
-                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium ${
+                          className={`font-semibold ${
                             impact.tone === 'bull'
-                              ? 'bg-emerald-500/15 text-emerald-300'
+                              ? 'text-[#166534]'
                               : impact.tone === 'bear'
-                                ? 'bg-rose-500/15 text-rose-300'
-                                : 'bg-slate-800/60 text-slate-400'
+                                ? 'text-[#991B1B]'
+                                : 'text-[#6F695F]'
                           }`}
                         >
                           {impact.sentimentLabel}
@@ -554,8 +507,8 @@ export function NewsBriefingHub({
                         type="button"
                         aria-label={`Simpan ${article.title}`}
                         onClick={() => onToggleBookmark(article.id)}
-                        className={`rounded-md p-1 transition ${
-                          isSaved ? 'text-amber-300' : 'text-slate-600 hover:text-slate-200'
+                        className={`p-0.5 transition ${
+                          isSaved ? 'text-[#8B2635]' : 'text-[#A0988C] hover:text-[#171614]'
                         }`}
                       >
                         {isSaved ? (
@@ -569,25 +522,25 @@ export function NewsBriefingHub({
                     <button
                       type="button"
                       onClick={() => onOpenArticle(article)}
-                      className="mt-2.5 block text-left"
+                      className="mt-2 block text-left"
                     >
-                      <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-100 transition group-hover:text-sky-300">
+                      <h3 className="line-clamp-2 font-serif text-lg font-bold leading-snug text-[#171614] transition group-hover:text-[#8B2635]">
                         {article.title}
                       </h3>
                     </button>
 
-                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#4A463F]">
                       {article.summary}
                     </p>
 
                     {article.relatedSymbols.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1">
+                      <div className="mt-3 flex flex-wrap gap-1.5">
                         {article.relatedSymbols.map((sym) => (
                           <button
                             key={sym}
                             type="button"
                             onClick={() => handleSymbolClick(sym)}
-                            className="rounded border border-slate-400/10 bg-[#151C28] px-1.5 py-0.5 font-mono text-[10px] text-sky-300 hover:border-sky-400/40"
+                            className="border border-[#D6CEC0] bg-[#FBF8F2] px-1.5 py-0.5 font-mono text-[10px] text-[#3F3B35] hover:border-[#171614] hover:text-[#8B2635]"
                           >
                             {sym}
                           </button>
@@ -596,9 +549,9 @@ export function NewsBriefingHub({
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-400/10 pt-3 text-[11px] text-slate-500">
+                  <div className="mt-4 flex items-center justify-between gap-2 text-[11px] text-[#6F695F]">
                     <div className="truncate">
-                      <span className="font-medium text-slate-300">{article.source}</span>
+                      <span className="font-semibold text-[#3F3B35]">{article.source}</span>
                       <span className="mx-1.5">·</span>
                       <span className="font-mono text-[10px]">
                         {formatRelativeWib(article.publishedAt)}
@@ -608,7 +561,7 @@ export function NewsBriefingHub({
                     <button
                       type="button"
                       onClick={() => onOpenArticle(article)}
-                      className="shrink-0 font-medium text-sky-400 hover:text-sky-300"
+                      className="shrink-0 font-semibold text-[#8B2635] underline-offset-4 hover:underline"
                     >
                       Pahami →
                     </button>
@@ -619,7 +572,7 @@ export function NewsBriefingHub({
           </div>
         ) : (
           !featured && (
-            <div className="py-12 text-center text-xs text-slate-500">
+            <div className="py-12 text-center text-xs text-[#6F695F]">
               {category === 'saved'
                 ? 'Belum ada berita tersimpan. Klik ikon bookmark pada berita mana saja untuk menyimpannya.'
                 : 'Tidak ada berita yang cocok dengan filter ini. Coba pilih bahasa "Semua".'}

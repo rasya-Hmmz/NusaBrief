@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Calculator, Info, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react';
 import type { MarketAsset } from '@/lib/types';
 import { calculateDcaSimulation, calculateIdxLotScenario } from '@/lib/market-brief';
 
@@ -19,13 +18,11 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
   const idxStocks = useMemo(() => assets.filter((a) => a.category === 'idx'), [assets]);
   const defaultStock = idxStocks[0];
 
-  // Tool 1: IDX Lot & Profit/Loss Calculator
   const [selectedSymbol, setSelectedSymbol] = useState<string>(defaultStock?.symbol ?? 'BBCA.JK');
   const [sharePrice, setSharePrice] = useState<number>(Math.round(defaultStock?.price ?? 10150));
   const [lots, setLots] = useState<number>(2);
   const [scenarioPct, setScenarioPct] = useState<number>(10);
 
-  // Tool 2: Routine Stock Savings (DCA) Simulator
   const [monthlyAmount, setMonthlyAmount] = useState<number>(1_000_000);
   const [years, setYears] = useState<number>(5);
   const [annualReturn, setAnnualReturn] = useState<number>(10);
@@ -52,43 +49,37 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
   const growthBarPct = Math.max(0, 100 - contributedPct);
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Intro Banner */}
-      <section className="rounded-2xl border border-sky-400/20 bg-sky-500/[0.06] p-4 sm:p-5">
-        <div className="flex items-start gap-2.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100">
-              Simulasi Belajar Saham IDX untuk Pemula
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-300">
-              Di Bursa Efek Indonesia (IDX), pembelian saham dihitung per{' '}
-              <strong className="text-sky-200">1 Lot = 100 lembar saham</strong>. Gunakan dua alat
-              di bawah ini untuk menghitung modal beli minimal, simulasi untung/rugi bersih setelah
-              biaya sekuritas, serta gambaran menabung saham rutin bulanan.
-            </p>
-          </div>
-        </div>
+    <div className="flex flex-col gap-6">
+      {/* Editorial Intro */}
+      <section className="border-l-4 border-[#8B2635] bg-[#FBF8F2] px-5 py-4 shadow-[inset_0_0_0_1px_#D6CEC0]">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B2635]">
+          Edukasi &amp; Simulasi Pemula
+        </p>
+        <h2 className="mt-1 font-serif text-2xl font-bold text-[#171614]">
+          Hitung Lot Saham IDX &amp; Simulasi Nabung Rutin
+        </h2>
+        <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-[#3F3B35]">
+          Di Bursa Efek Indonesia (IDX), pembelian saham dihitung per{' '}
+          <strong className="text-[#171614]">1 Lot = 100 lembar saham</strong>. Gunakan dua alat di
+          bawah ini untuk melihat modal beli minimal, simulasi untung/rugi bersih setelah biaya
+          sekuritas, serta gambaran menabung saham rutin bulanan.
+        </p>
       </section>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 border-t-2 border-[#171614] pt-6 lg:grid-cols-12 lg:gap-0 lg:divide-x lg:divide-[#D6CEC0]">
         {/* 1. Kalkulator Lot & Untung/Rugi IDX */}
-        <section className="data-card flex flex-col justify-between rounded-2xl p-4 sm:p-5 lg:col-span-6">
+        <section className="flex flex-col justify-between lg:col-span-6 lg:pr-8">
           <div>
-            <div className="flex items-center gap-2 border-b border-slate-400/10 pb-3">
-              <Calculator className="h-4 w-4 text-sky-400" />
-              <div>
-                <h3 className="text-sm font-semibold text-slate-100">
-                  Kalkulator Lot &amp; Untung/Rugi Saham IDX
-                </h3>
-                <p className="text-[11px] text-slate-400">
-                  Pilih saham IDX live untuk langsung tahu harga 1 lot dan simulasi hasilnya
-                </p>
-              </div>
+            <div className="border-b border-[#171614] pb-2.5">
+              <h3 className="font-serif text-xl font-bold text-[#171614]">
+                Kalkulator Lot &amp; Untung/Rugi IDX
+              </h3>
+              <p className="text-xs text-[#6F695F]">
+                Pilih saham IDX live untuk langsung tahu harga 1 lot dan hasil skenarionya
+              </p>
             </div>
 
-            {/* Live IDX Quick Picker */}
-            <div className="mt-3.5 flex flex-wrap gap-1.5">
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {idxStocks.map((stock) => {
                 const active = selectedSymbol === stock.symbol;
                 return (
@@ -96,10 +87,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     key={stock.symbol}
                     type="button"
                     onClick={() => handleSelectIdxStock(stock)}
-                    className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition ${
+                    className={`border px-2.5 py-1 font-mono text-xs transition ${
                       active
-                        ? 'border-sky-400/40 bg-sky-400/15 font-semibold text-sky-200'
-                        : 'border-slate-400/10 bg-[#0D1119] text-slate-400 hover:text-slate-200'
+                        ? 'border-[#171614] bg-[#171614] font-semibold text-[#FBF8F2]'
+                        : 'border-[#D6CEC0] bg-[#FBF8F2] text-[#3F3B35] hover:border-[#171614]'
                     }`}
                   >
                     {stock.displaySymbol} · Rp {Math.round(stock.price).toLocaleString('id-ID')}
@@ -108,10 +99,9 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
               })}
             </div>
 
-            {/* Inputs */}
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium text-slate-400">
+                <span className="text-[11px] font-semibold text-[#4A463F]">
                   Harga per Lembar (Rp)
                 </span>
                 <input
@@ -120,22 +110,22 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                   step={25}
                   value={sharePrice}
                   onChange={(e) => setSharePrice(Math.max(1, Number(e.target.value) || 0))}
-                  className="data-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
+                  className="editorial-input px-3 py-2 font-mono text-sm tabular-nums"
                 />
-                <span className="font-mono text-[10px] text-sky-300">
-                  1 Lot (100 lembar) = {formatRupiah(lotResult.pricePerLot)}
+                <span className="font-mono text-[10px] font-semibold text-[#8B2635]">
+                  1 Lot (100 lbr) = {formatRupiah(lotResult.pricePerLot)}
                 </span>
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium text-slate-400">Jumlah Lot</span>
+                <span className="text-[11px] font-semibold text-[#4A463F]">Jumlah Lot</span>
                 <input
                   type="number"
                   min={1}
                   max={10000}
                   value={lots}
                   onChange={(e) => setLots(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
-                  className="data-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
+                  className="editorial-input px-3 py-2 font-mono text-sm tabular-nums"
                 />
                 <div className="flex flex-wrap gap-1 pt-0.5">
                   {[1, 5, 10, 25].map((preset) => (
@@ -143,7 +133,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                       key={preset}
                       type="button"
                       onClick={() => setLots(preset)}
-                      className="rounded border border-slate-400/10 bg-[#0D1119] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 hover:border-sky-400/35 hover:text-sky-300"
+                      className="border border-[#D6CEC0] bg-[#FBF8F2] px-1.5 py-0.5 font-mono text-[10px] text-[#4A463F] hover:border-[#171614] hover:text-[#171614]"
                     >
                       {preset} Lot
                     </button>
@@ -152,15 +142,14 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
               </label>
             </div>
 
-            {/* Scenario Change Slider */}
-            <div className="mt-4 rounded-xl border border-slate-400/10 bg-[#0D1119] p-3.5">
+            <div className="mt-4 border border-[#D6CEC0] bg-[#FBF8F2] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-300">
-                  Skenario Harga Berubah
+                <span className="text-xs font-semibold text-[#3F3B35]">
+                  Skenario Perubahan Harga
                 </span>
                 <span
                   className={`font-mono text-xs font-bold tabular-nums ${
-                    scenarioPct >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                    scenarioPct >= 0 ? 'text-[#166534]' : 'text-[#991B1B]'
                   }`}
                 >
                   {scenarioPct >= 0 ? '+' : ''}
@@ -174,7 +163,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                 step={1}
                 value={scenarioPct}
                 onChange={(e) => setScenarioPct(Number(e.target.value))}
-                className="mt-2.5 w-full accent-sky-400"
+                className="mt-2.5 w-full accent-[#8B2635]"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[-10, -5, 5, 10, 20].map((pct) => (
@@ -182,10 +171,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     key={pct}
                     type="button"
                     onClick={() => setScenarioPct(pct)}
-                    className={`rounded-md border px-2 py-0.5 font-mono text-[10px] transition ${
+                    className={`border px-2 py-0.5 font-mono text-[10px] transition ${
                       scenarioPct === pct
-                        ? 'border-sky-400/40 bg-sky-400/15 text-sky-200'
-                        : 'border-slate-400/10 bg-[#151C28] text-slate-400 hover:text-slate-200'
+                        ? 'border-[#171614] bg-[#171614] text-[#FBF8F2]'
+                        : 'border-[#D6CEC0] bg-[#F6F1E7] text-[#4A463F] hover:border-[#171614]'
                     }`}
                   >
                     {pct > 0 ? `+${pct}%` : `${pct}%`}
@@ -194,87 +183,84 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
               </div>
             </div>
 
-            {/* Result Summary */}
-            <div className="mt-4 rounded-2xl border border-slate-400/15 bg-[#0B0E14] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-slate-400">Estimasi Untung / Rugi Bersih</span>
+            {/* Result Block */}
+            <div className="mt-4 border border-[#171614] bg-[#FBF8F2] p-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6F695F]">
+                  Estimasi Hasil Bersih
+                </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
-                    lotResult.netProfit >= 0
-                      ? 'bg-emerald-500/15 text-emerald-400'
-                      : 'bg-rose-500/15 text-rose-400'
+                  className={`font-mono text-xs font-bold ${
+                    lotResult.netProfit >= 0 ? 'text-[#166534]' : 'text-[#991B1B]'
                   }`}
                 >
-                  {lotResult.netProfit >= 0 ? (
-                    <TrendingUp className="h-3.5 w-3.5" />
-                  ) : (
-                    <TrendingDown className="h-3.5 w-3.5" />
-                  )}
                   {lotResult.netProfitPercent >= 0 ? '+' : ''}
                   {lotResult.netProfitPercent}%
                 </span>
               </div>
 
               <p
-                className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
-                  lotResult.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                className={`mt-1 font-mono text-2xl font-bold tabular-nums sm:text-3xl ${
+                  lotResult.netProfit >= 0 ? 'text-[#166534]' : 'text-[#991B1B]'
                 }`}
               >
                 {lotResult.netProfit > 0 ? '+' : ''}
                 {formatRupiah(lotResult.netProfit)}
               </p>
 
-              <dl className="mt-3.5 grid grid-cols-2 gap-2 border-t border-slate-400/10 pt-3 font-mono text-[11px] tabular-nums">
+              <dl className="mt-3.5 grid grid-cols-2 gap-3 border-t border-[#D6CEC0] pt-3 font-mono text-xs tabular-nums">
                 <div>
-                  <dt className="font-sans text-slate-500">Modal Beli ({lotResult.shares} lbr)</dt>
-                  <dd className="mt-0.5 text-slate-200">{formatRupiah(lotResult.totalBuyCost)}</dd>
+                  <dt className="font-sans text-[11px] text-[#6F695F]">
+                    Modal Beli ({lotResult.shares} lbr)
+                  </dt>
+                  <dd className="mt-0.5 font-bold text-[#171614]">
+                    {formatRupiah(lotResult.totalBuyCost)}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="font-sans text-slate-500">Nilai Jual Bersih</dt>
-                  <dd className="mt-0.5 text-slate-200">
+                  <dt className="font-sans text-[11px] text-[#6F695F]">Nilai Jual Bersih</dt>
+                  <dd className="mt-0.5 font-bold text-[#171614]">
                     {formatRupiah(lotResult.netSellProceeds)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-sans text-slate-500">Est. Fee Beli + Jual</dt>
-                  <dd className="mt-0.5 text-slate-400">
+                  <dt className="font-sans text-[11px] text-[#6F695F]">Est. Fee Beli + Jual</dt>
+                  <dd className="mt-0.5 text-[#4A463F]">
                     {formatRupiah(lotResult.buyFee + lotResult.sellFee)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-sans text-slate-500">Harga Impas (BEP)</dt>
-                  <dd className="mt-0.5 text-sky-300">{formatRupiah(lotResult.breakEvenPrice)}</dd>
+                  <dt className="font-sans text-[11px] text-[#6F695F]">Harga Impas (BEP)</dt>
+                  <dd className="mt-0.5 font-bold text-[#8B2635]">
+                    {formatRupiah(lotResult.breakEvenPrice)}
+                  </dd>
                 </div>
               </dl>
             </div>
           </div>
 
-          <p className="mt-3 text-[11px] text-slate-500">
+          <p className="mt-3 text-[11px] text-[#6F695F]">
             Menggunakan estimasi fee sekuritas standar IDX: beli 0,15% dan jual 0,25% (termasuk
             pajak jual final).
           </p>
         </section>
 
         {/* 2. Simulasi Nabung Saham Rutin (DCA) */}
-        <section className="data-card flex flex-col justify-between rounded-2xl p-4 sm:p-5 lg:col-span-6">
+        <section className="flex flex-col justify-between lg:col-span-6 lg:pl-8">
           <div>
-            <div className="flex items-center gap-2 border-b border-slate-400/10 pb-3">
-              <PiggyBank className="h-4 w-4 text-emerald-400" />
-              <div>
-                <h3 className="text-sm font-semibold text-slate-100">
-                  Simulasi Nabung Saham Rutin (DCA)
-                </h3>
-                <p className="text-[11px] text-slate-400">
-                  Lihat efek menabung rutin setiap bulan + bunga majemuk (compounding)
-                </p>
-              </div>
+            <div className="border-b border-[#171614] pb-2.5">
+              <h3 className="font-serif text-xl font-bold text-[#171614]">
+                Simulasi Nabung Saham Rutin (DCA)
+              </h3>
+              <p className="text-xs text-[#6F695F]">
+                Gambaran efek menabung rutin setiap bulan + bunga majemuk (compounding)
+              </p>
             </div>
 
-            <div className="mt-4 flex flex-col gap-3.5">
-              {/* Monthly amount */}
+            <div className="mt-4 flex flex-col gap-4">
               <div>
                 <label className="flex flex-col gap-1">
-                  <span className="text-[11px] font-medium text-slate-400">
+                  <span className="text-[11px] font-semibold text-[#4A463F]">
                     Setoran Rutin per Bulan (Rp)
                   </span>
                   <input
@@ -283,7 +269,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     step={100000}
                     value={monthlyAmount}
                     onChange={(e) => setMonthlyAmount(Math.max(0, Number(e.target.value) || 0))}
-                    className="data-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
+                    className="editorial-input px-3 py-2 font-mono text-sm tabular-nums"
                   />
                 </label>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -297,10 +283,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                       key={p.label}
                       type="button"
                       onClick={() => setMonthlyAmount(p.val)}
-                      className={`rounded-md border px-2 py-0.5 font-mono text-[10px] transition ${
+                      className={`border px-2 py-0.5 font-mono text-[10px] transition ${
                         monthlyAmount === p.val
-                          ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200'
-                          : 'border-slate-400/10 bg-[#0D1119] text-slate-400 hover:text-slate-200'
+                          ? 'border-[#171614] bg-[#171614] text-[#FBF8F2]'
+                          : 'border-[#D6CEC0] bg-[#FBF8F2] text-[#4A463F] hover:border-[#171614]'
                       }`}
                     >
                       {p.label}
@@ -309,12 +295,11 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                 </div>
               </div>
 
-              {/* Duration + Annual Return */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-400/10 bg-[#0D1119] p-3">
+                <div className="border border-[#D6CEC0] bg-[#FBF8F2] p-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Durasi Menabung</span>
-                    <span className="font-mono font-semibold text-slate-100">{years} Tahun</span>
+                    <span className="text-[#4A463F]">Durasi Menabung</span>
+                    <span className="font-mono font-bold text-[#171614]">{years} Tahun</span>
                   </div>
                   <input
                     type="range"
@@ -322,16 +307,14 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     max={15}
                     value={years}
                     onChange={(e) => setYears(Number(e.target.value))}
-                    className="mt-2 w-full accent-emerald-400"
+                    className="mt-2.5 w-full accent-[#166534]"
                   />
                 </div>
 
-                <div className="rounded-xl border border-slate-400/10 bg-[#0D1119] p-3">
+                <div className="border border-[#D6CEC0] bg-[#FBF8F2] p-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Asumsi Return / Thn</span>
-                    <span className="font-mono font-semibold text-emerald-300">
-                      {annualReturn}%
-                    </span>
+                    <span className="text-[#4A463F]">Asumsi Return / Thn</span>
+                    <span className="font-mono font-bold text-[#166534]">{annualReturn}%</span>
                   </div>
                   <div className="mt-2 flex gap-1">
                     {[
@@ -343,10 +326,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                         key={opt.val}
                         type="button"
                         onClick={() => setAnnualReturn(opt.val)}
-                        className={`flex-1 rounded border py-1 text-[10px] font-medium transition ${
+                        className={`flex-1 border py-1 text-[10px] font-semibold transition ${
                           annualReturn === opt.val
-                            ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200'
-                            : 'border-slate-400/10 bg-[#151C28] text-slate-400 hover:text-slate-200'
+                            ? 'border-[#171614] bg-[#171614] text-[#FBF8F2]'
+                            : 'border-[#D6CEC0] bg-[#F6F1E7] text-[#4A463F] hover:border-[#171614]'
                         }`}
                       >
                         {opt.label}
@@ -357,44 +340,43 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
               </div>
 
               {/* Projection Result */}
-              <div className="rounded-2xl border border-emerald-400/20 bg-[#0B0E14] p-4">
-                <p className="text-xs text-slate-400">
+              <div className="border border-[#171614] bg-[#FBF8F2] p-4">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6F695F]">
                   Estimasi Nilai Setelah {years} Tahun ({dcaResult.months}x setor)
                 </p>
-                <p className="mt-1 font-mono text-2xl font-bold text-slate-50 tabular-nums sm:text-3xl">
+                <p className="mt-1 font-mono text-2xl font-bold text-[#171614] tabular-nums sm:text-3xl">
                   {formatRupiah(dcaResult.projectedValue)}
                 </p>
 
-                {/* Visual Stacked Comparison Bar */}
                 <div className="mt-3.5">
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="flex h-2.5 w-full overflow-hidden bg-[#EDE6D8]">
                     <div
-                      className="h-full bg-sky-400"
+                      className="h-full bg-[#171614]"
                       style={{ width: `${contributedPct}%` }}
                       title="Total Modal Disetor"
                     />
                     <div
-                      className="h-full bg-emerald-400"
+                      className="h-full bg-[#166534]"
                       style={{ width: `${growthBarPct}%` }}
                       title="Potensi Pertumbuhan"
                     />
                   </div>
-                  <div className="mt-2.5 grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums">
+                  <div className="mt-3 grid grid-cols-2 gap-3 font-mono text-xs tabular-nums">
                     <div>
-                      <span className="inline-flex items-center gap-1.5 font-sans text-slate-400">
-                        <span className="h-2 w-2 rounded-full bg-sky-400" />
-                        Total Uang Disetor ({contributedPct}%)
+                      <span className="inline-flex items-center gap-1.5 font-sans text-[11px] text-[#6F695F]">
+                        <span className="h-2 w-2 bg-[#171614]" />
+                        Total Disetor ({contributedPct}%)
                       </span>
-                      <p className="mt-0.5 font-semibold text-slate-200">
+                      <p className="mt-0.5 font-bold text-[#171614]">
                         {formatRupiah(dcaResult.totalContributed)}
                       </p>
                     </div>
                     <div>
-                      <span className="inline-flex items-center gap-1.5 font-sans text-slate-400">
-                        <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                        Potensi Pertumbuhan (+{dcaResult.growthPercent}%)
+                      <span className="inline-flex items-center gap-1.5 font-sans text-[11px] text-[#6F695F]">
+                        <span className="h-2 w-2 bg-[#166534]" />
+                        Potensi Tumbuh (+{dcaResult.growthPercent}%)
                       </span>
-                      <p className="mt-0.5 font-semibold text-emerald-400">
+                      <p className="mt-0.5 font-bold text-[#166534]">
                         +{formatRupiah(dcaResult.estimatedGrowth)}
                       </p>
                     </div>
@@ -404,7 +386,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
             </div>
           </div>
 
-          <p className="mt-3 text-[11px] text-slate-500">
+          <p className="mt-3 text-[11px] text-[#6F695F]">
             Simulasi ini bersifat ilustratif untuk belajar konsep nabung rutin (DCA). Imbal hasil
             pasar saham nyata berfluktuasi dan tidak dijamin tetap setiap tahun.
           </p>

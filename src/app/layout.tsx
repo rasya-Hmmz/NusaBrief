@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Newsreader, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  variable: '--font-serif',
+  display: 'swap',
+  style: ['normal', 'italic'],
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -17,13 +24,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'RYUWI Market Brief — Berita & Info Saham Indonesia, Global & Forex',
   description:
-    'Dashboard berita dan pusat informasi pasar terupdate untuk Saham Indonesia (IDX), Saham Global, dan Forex yang mudah dipahami, dilengkapi ringkasan harian, agenda ekonomi, dan kamus istilah pasar.',
+    'Publikasi berita dan pusat informasi pasar terupdate untuk Saham Indonesia (IDX), Saham Global, dan Forex yang mudah dipahami, dilengkapi ringkasan harian, agenda ekonomi, simulasi pemula, dan kamus pasar.',
   authors: [{ name: 'Rasya' }],
   creator: 'Rasya',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0F141C',
+  themeColor: '#F6F1E7',
   width: 'device-width',
   initialScale: 1,
 };
@@ -34,8 +41,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="min-h-screen bg-[#0F141C] text-[#E6ECF5] antialiased selection:bg-sky-500/25 selection:text-sky-200">
+    <html
+      lang="id"
+      className={`${newsreader.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen bg-[#F6F1E7] text-[#171614] antialiased selection:bg-[#8B2635]/15 selection:text-[#8B2635]">
         {children}
       </body>
     </html>
