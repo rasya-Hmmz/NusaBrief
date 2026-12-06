@@ -1,17 +1,23 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
   BookmarkCheck,
+  BookOpen,
   Clock,
   ExternalLink,
+  Lightbulb,
   TrendingDown,
   TrendingUp,
   X,
 } from 'lucide-react';
 import type { MarketAsset, NewsArticle } from '@/lib/types';
-import { formatRelativeWib } from '@/lib/market-brief';
+import {
+  detectGlossaryTermsInText,
+  explainNewsImpact,
+  formatRelativeWib,
+} from '@/lib/market-brief';
 import { formatAssetPrice } from '@/lib/trading-math';
 
 interface NewsReaderDrawerProps {
@@ -37,6 +43,12 @@ export function NewsReaderDrawer({
   onToggleBookmark,
   onInspectAsset,
 }: NewsReaderDrawerProps) {
+  const [expandedTerm, setExpandedTerm] = useState<string | null>(null);
+
+  useEffect(() => {
+    setExpandedTerm(null);
+  }, [article?.id]);
+
   useEffect(() => {
     if (!article) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -46,7 +58,13 @@ export function NewsReaderDrawer({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [article, onClose]);
 
-  if (!article) return null;
+  const impact = useMemo(() => (article ? explainNewsImpact(article) : null), [article]);
+  const detectedTerms = useMemo(
+    () => (article ? detectGlossaryTermsInText(`${article.title} ${article.summary}`) : []),
+    [article]
+  );
+
+  if (!article || !impact) return null;
 
   const matchedAssets = article.relatedSymbols
     .map((sym) =>
@@ -79,8 +97,16 @@ export function NewsReaderDrawer({
             <span className="rounded-md border border-slate-400/15 bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-300">
               {article.topic}
             </span>
-            <span className="rounded-md border border-slate-400/15 bg-[#0D1119] px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-400">
-              {article.language}
+            <span
+              className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                impact.tone === 'bull'
+                  ? 'bg-emerald-500/15 text-emerald-300'
+                  : impact.tone === 'bear'
+                    ? 'bg-rose-500/15 text-rose-300'
+                    : 'bg-slate-800 text-slate-300'
+              }`}
+            >
+              {impact.sentimentLabel}
             </span>
           </div>
 
@@ -109,17 +135,75 @@ export function NewsReaderDrawer({
             {article.title}
           </h2>
 
+          {/* Plain-Indonesian Takeaway for Beginners */}
+          <div className="mt-4 rounded-xl border border-sky-400/25 bg-sky-500/[0.08] p-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-sky-300">
+              <Lightbulb className="h-4 w-4" />
+              <span>Artinya Buat Pasar &amp; Pemula</span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-100">{impact.takeaway}</p>
+            <p className="mt-2 border-t border-sky-400/15 pt-2 text-[11px] text-sky-200/90">
+              <strong>Yang bisa dipantau:</strong> {impact.watchHint}
+            </p>
+          </div>
+
+          {/* Original RSS Summary */}
           <div className="mt-4 rounded-xl border border-slate-400/10 bg-[#151C28] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
-              Ringkasan Berita
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Ringkasan dari {article.source} ({article.language.toUpperCase()})
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">{article.summary}</p>
           </div>
 
+          {/* Detected Glossary Terms in this Article */}
+          {detectedTerms.length > 0 && (
+            <div className="mt-5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                <BookOpen className="h-3.5 w-3.5 text-sky-400" />
+                <span>Istilah Pasar di Berita Ini (Klik untuk lihat artinya)</span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {detectedTerms.map((g) => {
+                  const active = expandedTerm === g.term;
+                  return (
+                    <button
+                      key={g.term}
+                      type="button"
+                      onClick={() => setExpandedTerm(active ? null : g.term)}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                        active
+                          ? 'border-sky-400/50 bg-sky-400/15 text-sky-200'
+                          : 'border-slate-400/15 bg-[#0D1119] text-slate-300 hover:border-sky-400/35'
+                      }`}
+                    >
+                      {g.term}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {expandedTerm &&
+                (() => {
+                  const chosen = detectedTerms.find((g) => g.term === expandedTerm);
+                  if (!chosen) return null;
+                  return (
+                    <div className="mt-2.5 rounded-xl border border-slate-400/15 bg-[#0D1119] p-3 text-xs">
+                      <p className="font-semibold text-sky-300">{chosen.term}</p>
+                      <p className="mt-1 text-slate-200">{chosen.short}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                        {chosen.detail}
+                      </p>
+                    </div>
+                  );
+                })()}
+            </div>
+          )}
+
+          {/* Related Live Market Quotes */}
           {matchedAssets.length > 0 && (
             <div className="mt-5">
               <p className="text-xs font-semibold text-slate-300">
-                Pergerakan Pasar Terkait Berita Ini
+                Cek Pergerakan &amp; Analisis Aset Terkait
               </p>
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {matchedAssets.map((asset) => {
@@ -166,9 +250,8 @@ export function NewsReaderDrawer({
           )}
 
           <p className="mt-5 text-[11px] leading-relaxed text-slate-500">
-            Ringkasan di atas diambil langsung dari feed RSS resmi {article.source}. Untuk membaca
-            isi laporan secara utuh beserta grafik/kutipan lengkap, silakan buka halaman penerbit
-            asli di bawah.
+            Catatan: Ringkasan konteks di atas bersifat edukatif untuk membantu memahami berita,
+            bukan rekomendasi beli atau jual.
           </p>
         </div>
 

@@ -6,8 +6,15 @@ import {
   parseRssItems,
   stripHtml,
 } from '@/lib/news-feed';
-import { buildDailyBriefing, formatRelativeWib } from '@/lib/market-brief';
-import type { MarketAsset } from '@/lib/types';
+import {
+  buildBeginnerAssetInsight,
+  buildDailyBriefing,
+  detectGlossaryTermsInText,
+  explainNewsImpact,
+  formatRelativeWib,
+} from '@/lib/market-brief';
+import { computeTechnicalSummary } from '@/lib/trading-math';
+import type { Candle, MarketAsset, NewsArticle } from '@/lib/types';
 
 describe('News feed parser and classifier', () => {
   it('parses RSS items, strips HTML, decodes entities, and rejects unsafe URLs', () => {
@@ -123,5 +130,63 @@ describe('Market briefing & WIB formatter', () => {
     const label = formatRelativeWib(published, now);
     expect(label).toContain('15 menit lalu');
     expect(label).toContain('WIB');
+  });
+
+  it('explains news impact and detects glossary terms for beginners', () => {
+    const article: NewsArticle = {
+      id: 'test-1',
+      title: 'IHSG Menguat Jelang Keputusan BI Rate dan Pergerakan DXY',
+      summary: 'Investor mencermati sinyal suku bunga Bank Indonesia dan inflasi global.',
+      url: 'https://www.cnbcindonesia.com/market/test',
+      source: 'CNBC Indonesia',
+      category: 'idx',
+      topic: 'Bank Sentral',
+      language: 'id',
+      publishedAt: '2026-12-06T08:00:00Z',
+      relatedSymbols: ['IHSG', 'DXY'],
+      isLive: true,
+    };
+
+    const impact = explainNewsImpact(article);
+    expect(impact.sentimentLabel).toBe('Sentimen Positif');
+    expect(impact.takeaway).toContain('suku bunga');
+
+    const terms = detectGlossaryTermsInText(`${article.title} ${article.summary}`);
+    expect(terms.some((t) => t.term.includes('IHSG'))).toBe(true);
+    expect(terms.some((t) => t.term.includes('DXY'))).toBe(true);
+    expect(terms.some((t) => t.term.includes('BI Rate'))).toBe(true);
+  });
+
+  it('builds a plain-Indonesian 10-second beginner asset insight', () => {
+    const asset: MarketAsset = {
+      symbol: 'BBCA.JK',
+      displaySymbol: 'BBCA',
+      name: 'Bank Central Asia Tbk',
+      category: 'idx',
+      exchange: 'IDX',
+      dataSource: 'Yahoo Finance',
+      price: 10200,
+      changePercent: 1.2,
+      high24h: 10250,
+      low24h: 10000,
+      volume24h: 60_000_000,
+      quoteCurrency: 'IDR',
+      isLive: true,
+      updatedAt: '2026-12-06T10:00:00Z',
+    };
+    const candles: Candle[] = Array.from({ length: 30 }, (_, i) => ({
+      time: i * 86_400_000,
+      open: 9800 + i * 12,
+      high: 9850 + i * 12,
+      low: 9760 + i * 12,
+      close: 9820 + i * 12,
+      volume: 1_000_000,
+    }));
+
+    const stats = computeTechnicalSummary(candles);
+    const insight = buildBeginnerAssetInsight(asset, candles, stats);
+    expect(insight.trend.label).toBe('Tren Menguat');
+    expect(insight.pricePosition.pct).toBeGreaterThanOrEqual(75);
+    expect(insight.beginnerTip).toContain('Tips pemula');
   });
 });

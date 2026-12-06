@@ -1,4 +1,5 @@
-import type { EconomicEvent, GlossaryTerm, MarketAsset } from './types';
+import type { Candle, EconomicEvent, GlossaryTerm, MarketAsset, NewsArticle } from './types';
+import type { TechnicalSummary } from './trading-math';
 
 export const BENCHMARK_HINTS: Record<string, string> = {
   IHSG: 'Indeks Harga Saham Gabungan — cerminan rata-rata pergerakan seluruh saham di Bursa Efek Indonesia.',
@@ -185,7 +186,9 @@ export function buildDailyBriefing(assets: MarketAsset[]): DailyBriefing {
 
   const ihsgChg = ihsg?.changePercent ?? 0;
   const spxChg = spx?.changePercent ?? 0;
-  const score = (ihsgChg >= 0.2 ? 1 : ihsgChg <= -0.2 ? -1 : 0) + (spxChg >= 0.2 ? 1 : spxChg <= -0.2 ? -1 : 0);
+  const score =
+    (ihsgChg >= 0.2 ? 1 : ihsgChg <= -0.2 ? -1 : 0) +
+    (spxChg >= 0.2 ? 1 : spxChg <= -0.2 ? -1 : 0);
 
   let mood: DailyBriefing['mood'] = 'Beragam / Selektif';
   let moodTone: DailyBriefing['moodTone'] = 'neutral';
@@ -236,6 +239,220 @@ export function buildDailyBriefing(assets: MarketAsset[]): DailyBriefing {
   }
 
   return { mood, moodTone, headline, summary, keyPoints };
+}
+
+export interface NewsBeginnerContext {
+  sentimentLabel: 'Sentimen Positif' | 'Perlu Waspada' | 'Informasi Netral';
+  tone: 'bull' | 'bear' | 'neutral';
+  takeaway: string;
+  watchHint: string;
+}
+
+export function explainNewsImpact(article: NewsArticle): NewsBeginnerContext {
+  const text = `${article.title} ${article.summary}`.toLowerCase();
+
+  const bullishCue =
+    /\b(menguat|naik|rekor|surplus|dividen|laba naik|tumbuh|rally|surge|beats|gain|rebound|dovish|pangkas suku bunga|rate cut)\b/i.test(
+      text
+    );
+  const bearishCue =
+    /\b(melemah|turun|anjlok|tertekan|koreksi|defisit|rugi|resesi|inflasi naik|fall|drop|plunge|hawkish|tumbles|pressure|slump)\b/i.test(
+      text
+    );
+
+  let sentimentLabel: NewsBeginnerContext['sentimentLabel'] = 'Informasi Netral';
+  let tone: NewsBeginnerContext['tone'] = 'neutral';
+  if (bullishCue && !bearishCue) {
+    sentimentLabel = 'Sentimen Positif';
+    tone = 'bull';
+  } else if (bearishCue && !bullishCue) {
+    sentimentLabel = 'Perlu Waspada';
+    tone = 'bear';
+  }
+
+  let takeaway =
+    'Berita ini memberi gambaran kondisi pasar terbaru agar kamu tahu sentimen apa yang sedang diperhatikan pelaku pasar.';
+  let watchHint = 'Cek pergerakan indeks acuan (IHSG & S&P 500) di strip atas sebagai konfirmasi.';
+
+  switch (article.topic) {
+    case 'Bank Sentral':
+      takeaway =
+        'Kebijakan suku bunga (BI Rate / The Fed) menentukan biaya pinjaman dan aliran dana asing. Suku bunga turun biasanya ramah bagi saham, sedangkan suku bunga tinggi menguatkan mata uangnya.';
+      watchHint = 'Pantau efeknya di saham perbankan IDX (BBCA, BBRI, BMRI) dan kurs USD/IDR.';
+      break;
+    case 'Rupiah & FX':
+      takeaway =
+        'Pergerakan kurs mata uang memengaruhi biaya impor, laba eksportir, dan daya tarik investasi asing. Jika Dolar AS (DXY) menguat, Rupiah biasanya cenderung tertekan.';
+      watchHint = 'Bandingkan pergerakan USD/IDR dan DXY di tab Kurs & Jadwal Bursa.';
+      break;
+    case 'Emiten':
+      takeaway =
+        'Kabar kinerja perusahaan (laba, dividen, atau aksi korporasi) langsung memengaruhi minat beli pada saham terkait dan sering ikut menggerakkan sektor sejenis.';
+      watchHint =
+        article.relatedSymbols.length > 0
+          ? `Klik simbol ${article.relatedSymbols.join(', ')} untuk melihat tren harganya secara sederhana.`
+          : 'Buka tab Saham & Forex untuk melihat apakah harga saham terkait ikut bergerak.';
+      break;
+    case 'Komoditas':
+      takeaway =
+        'Harga komoditas seperti Emas dan energi sering naik saat pasar mencari aset aman (safe haven) atau saat pasokan ketat — berdampak langsung ke emiten komoditas Indonesia.';
+      watchHint = 'Pantau harga Emas (XAU/USD) dan IHSG untuk melihat arah aliran dana.';
+      break;
+    case 'Makro':
+      takeaway =
+        'Data makro (inflasi, pertumbuhan ekonomi, tenaga kerja) menjadi dasar keputusan bank sentral dan menentukan apakah investor berani masuk ke saham atau memilih aset aman.';
+      watchHint = 'Cocokkan berita ini dengan daftar Agenda Ekonomi Penting di halaman utama.';
+      break;
+    case 'Pasar Global':
+      takeaway =
+        'Pergerakan bursa besar dunia (Wall Street / S&P 500 / NASDAQ) sering menjadi acuan arah pembukaan bursa Asia termasuk IHSG keesokan harinya.';
+      watchHint = 'Lihat S&P 500 dan NASDAQ di tab Saham & Forex untuk cek tren globalnya.';
+      break;
+  }
+
+  return { sentimentLabel, tone, takeaway, watchHint };
+}
+
+const GLOSSARY_MATCHERS: Array<{ termName: string; pattern: RegExp }> = [
+  { termName: 'IHSG (IDX Composite)', pattern: /\b(ihsg|idx|bei)\b/i },
+  { termName: 'Blue Chip', pattern: /\b(blue chip|bbca|bbri|bmri|tlkm|asii)\b/i },
+  { termName: 'Emiten', pattern: /\b(emiten|dividen|laba|earnings)\b/i },
+  { termName: 'S&P 500', pattern: /\b(s&p 500|spx|wall street)\b/i },
+  { termName: 'NASDAQ', pattern: /\b(nasdaq|nvda|nvidia|aapl|apple|msft)\b/i },
+  { termName: 'DXY (Indeks Dolar AS)', pattern: /\b(dxy|indeks dolar|dollar index)\b/i },
+  { termName: 'USD/IDR', pattern: /\b(rupiah|usd\/idr|usdidr|kurs)\b/i },
+  { termName: 'BI Rate', pattern: /\b(bi rate|bank indonesia|rdg)\b/i },
+  { termName: 'The Fed & FOMC', pattern: /\b(the fed|fomc|federal reserve|powell)\b/i },
+  { termName: 'Hawkish & Dovish', pattern: /\b(hawkish|dovish|suku bunga|interest rate)\b/i },
+  { termName: 'Inflasi (CPI)', pattern: /\b(inflasi|cpi|inflation)\b/i },
+  { termName: 'Yield Obligasi', pattern: /\b(yield|obligasi|treasury|sbn)\b/i },
+  { termName: 'Safe Haven', pattern: /\b(safe haven|emas|gold|xau)\b/i },
+];
+
+export function detectGlossaryTermsInText(text: string): GlossaryTerm[] {
+  const matched: GlossaryTerm[] = [];
+  for (const matcher of GLOSSARY_MATCHERS) {
+    if (matcher.pattern.test(text)) {
+      const found = MARKET_GLOSSARY.find((g) => g.term === matcher.termName);
+      if (found) matched.push(found);
+    }
+    if (matched.length >= 4) break;
+  }
+  return matched;
+}
+
+export interface BeginnerAssetInsight {
+  headline: string;
+  trend: {
+    label: 'Tren Menguat' | 'Tren Mendatar' | 'Tren Melemah';
+    tone: 'bull' | 'neutral' | 'bear';
+    explanation: string;
+  };
+  momentum: {
+    label: string;
+    tone: 'bull' | 'neutral' | 'bear';
+    explanation: string;
+  };
+  volatility: {
+    label: 'Tenang' | 'Sedang' | 'Cukup Berfluktuasi';
+    explanation: string;
+  };
+  pricePosition: {
+    pct: number;
+    label: string;
+    explanation: string;
+  };
+  beginnerTip: string;
+}
+
+export function buildBeginnerAssetInsight(
+  asset: MarketAsset,
+  candles: Candle[],
+  stats: TechnicalSummary | null
+): BeginnerAssetInsight {
+  const span = asset.high24h - asset.low24h;
+  const pct =
+    span > 0 ? Math.round(Math.max(0, Math.min(100, ((asset.price - asset.low24h) / span) * 100))) : 50;
+
+  let posLabel = 'Di Tengah Rentang Harian';
+  let posExp = 'Harga saat ini berada di area tengah antara titik terendah dan tertinggi 24 jam terakhir.';
+  if (pct >= 75) {
+    posLabel = 'Dekat Harga Tertinggi Hari Ini';
+    posExp = 'Harga sedang berada dekat puncak hariannya — minat beli cukup kuat, tapi tetap perhatikan potensi koreksi singkat.';
+  } else if (pct <= 25) {
+    posLabel = 'Dekat Harga Terendah Hari Ini';
+    posExp = 'Harga sedang dekat batas bawah hariannya — pasar masih cenderung hati-hati terhadap instrumen ini.';
+  }
+
+  let trendLabel: BeginnerAssetInsight['trend']['label'] = 'Tren Mendatar';
+  let trendTone: BeginnerAssetInsight['trend']['tone'] = 'neutral';
+  let trendExp = 'Pergerakan harga masih bergerak di kisaran rata-rata terbarunya tanpa arah naik atau turun yang ekstrem.';
+
+  if (stats?.emaTrend === 'Bullish' || (!stats && asset.changePercent > 0.3)) {
+    trendLabel = 'Tren Menguat';
+    trendTone = 'bull';
+    trendExp = 'Harga bergerak di atas rata-rata jangka pendeknya, menandakan dorongan beli lebih dominan belakangan ini.';
+  } else if (stats?.emaTrend === 'Bearish' || (!stats && asset.changePercent < -0.3)) {
+    trendLabel = 'Tren Melemah';
+    trendTone = 'bear';
+    trendExp = 'Harga berada di bawah rata-rata jangka pendeknya, menandakan tekanan jual sedang lebih terasa.';
+  }
+
+  const rsi = stats?.rsi14 ?? 50;
+  let momLabel = 'Wajar / Seimbang';
+  let momTone: BeginnerAssetInsight['momentum']['tone'] = 'neutral';
+  let momExp = `Skor momentum (RSI ${rsi.toFixed(0)}/100) berada di area normal — belum terlalu mahal atau terlalu murah secara teknikal.`;
+
+  if (rsi >= 70) {
+    momLabel = 'Ramai Dibeli (Jenuh Beli)';
+    momTone = 'bear';
+    momExp = `Skor momentum tinggi (RSI ${rsi.toFixed(0)}/100). Kenaikan sudah cukup cepat sehingga rawan terjadi jeda atau koreksi ringan.`;
+  } else if (rsi <= 30) {
+    momLabel = 'Banyak Dijual (Jenuh Jual)';
+    momTone = 'bull';
+    momExp = `Skor momentum rendah (RSI ${rsi.toFixed(0)}/100). Penurunan sudah cukup dalam dan sering mulai dilirik pembeli jika sentimen membaik.`;
+  } else if (rsi >= 55) {
+    momLabel = 'Cenderung Positif';
+    momTone = 'bull';
+    momExp = `Skor momentum (RSI ${rsi.toFixed(0)}/100) menunjukkan minat beli yang sehat tanpa terlihat berlebihan.`;
+  } else if (rsi <= 45) {
+    momLabel = 'Cenderung Lemah';
+    momTone = 'bear';
+    momExp = `Skor momentum (RSI ${rsi.toFixed(0)}/100) menunjukkan pembeli masih menunggu kepastian berita sebelum masuk.`;
+  }
+
+  const atrPct = stats?.atrPercent ?? 0.6;
+  let volLabel: BeginnerAssetInsight['volatility']['label'] = 'Tenang';
+  let volExp = `Rata-rata guncangan harga sekitar ±${atrPct.toFixed(2)}% per sesi — tergolong stabil dan tidak terlalu liar.`;
+  if (atrPct >= 2.0) {
+    volLabel = 'Cukup Berfluktuasi';
+    volExp = `Rata-rata guncangan harga sekitar ±${atrPct.toFixed(2)}% per sesi — pergerakan cepat, cocok dipantau dengan hati-hati.`;
+  } else if (atrPct >= 0.8) {
+    volLabel = 'Sedang';
+    volExp = `Rata-rata guncangan harga sekitar ±${atrPct.toFixed(2)}% per sesi — pergerakan normal untuk instrumen aktif.`;
+  }
+
+  const firstClose = candles[0]?.close ?? asset.price;
+  const lastClose = candles[candles.length - 1]?.close ?? asset.price;
+  const periodDiff = firstClose > 0 ? ((lastClose - firstClose) / firstClose) * 100 : asset.changePercent;
+
+  const headline = `${asset.displaySymbol} (${asset.name}) sedang berada dalam ${trendLabel.toLowerCase()} dengan perubahan ${periodDiff >= 0 ? '+' : ''}${periodDiff.toFixed(2)}% pada periode grafik ini dan tingkat guncangan ${volLabel.toLowerCase()}.`;
+
+  const beginnerTip =
+    asset.category === 'forex'
+      ? 'Tips pemula: Di pasar Forex, perubahan 0.5%–1% dalam sehari sudah tergolong besar. Selalu cek berita Bank Sentral (BI / The Fed) sebelum mengambil kesimpulan.'
+      : asset.category === 'idx'
+        ? 'Tips pemula: Jangan hanya melihat naik-turun 1 hari. Gabungkan tren grafik di sini dengan berita emiten dan arah IHSG di tab Berita & Briefing.'
+        : 'Tips pemula: Aset global sangat sensitif terhadap rilis inflasi AS (CPI) dan laporan laba perusahaan. Gunakan grafik ini sebagai konteks arah, bukan sinyal beli/jual instan.';
+
+  return {
+    headline,
+    trend: { label: trendLabel, tone: trendTone, explanation: trendExp },
+    momentum: { label: momLabel, tone: momTone, explanation: momExp },
+    volatility: { label: volLabel, explanation: volExp },
+    pricePosition: { pct, label: posLabel, explanation: posExp },
+    beginnerTip,
+  };
 }
 
 export function formatRelativeWib(isoDate: string, nowMs = Date.now()): string {

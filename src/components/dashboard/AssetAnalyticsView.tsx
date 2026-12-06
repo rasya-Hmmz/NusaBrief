@@ -2,12 +2,18 @@
 
 import { useMemo } from 'react';
 import {
+  Activity,
   ArrowDownRight,
   ArrowUpRight,
   BarChart2,
   Download,
+  Gauge,
+  Lightbulb,
+  ShieldAlert,
+  Sparkles,
   Star,
   Table2,
+  TrendingUp,
 } from 'lucide-react';
 import type { Candle, MarketAsset, Timeframe } from '@/lib/types';
 import {
@@ -15,6 +21,7 @@ import {
   formatAssetPrice,
   formatCompactNumber,
 } from '@/lib/trading-math';
+import { buildBeginnerAssetInsight } from '@/lib/market-brief';
 import { CleanPriceChart } from './CleanPriceChart';
 
 interface AssetAnalyticsViewProps {
@@ -54,17 +61,16 @@ export function AssetAnalyticsView({
   onToggleFavorite,
 }: AssetAnalyticsViewProps) {
   const stats = useMemo(() => computeTechnicalSummary(candles), [candles]);
-  const recentCandles = useMemo(() => [...candles].reverse().slice(0, 24), [candles]);
+  const insight = useMemo(
+    () => buildBeginnerAssetInsight(activeAsset, candles, stats),
+    [activeAsset, candles, stats]
+  );
+  const recentCandles = useMemo(() => [...candles].reverse().slice(0, 20), [candles]);
 
   const periodStats = useMemo(() => {
     if (candles.length === 0) return null;
-    const highs = candles.map((c) => c.high);
-    const lows = candles.map((c) => c.low);
-    const periodHigh = Math.max(...highs);
-    const periodLow = Math.min(...lows);
     const avgClose = candles.reduce((s, c) => s + c.close, 0) / candles.length;
-    const totalVol = candles.reduce((s, c) => s + c.volume, 0);
-    return { periodHigh, periodLow, avgClose, totalVol };
+    return { avgClose };
   }, [candles]);
 
   const handleExportOhlcv = () => {
@@ -115,7 +121,7 @@ export function AssetAnalyticsView({
         })}
       </div>
 
-      {/* Active Asset Summary Header */}
+      {/* Active Asset Header */}
       <section className="data-card rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -167,7 +173,117 @@ export function AssetAnalyticsView({
         </div>
       </section>
 
-      {/* Clean Price Chart + Key Market Statistics */}
+      {/* Plain-Indonesian 10-Second Beginner Analysis */}
+      <section className="data-card rounded-2xl border-sky-400/20 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+            <Sparkles className="h-3 w-3" />
+            Ringkasan Analisis 10 Detik (Bahasa Sederhana)
+          </span>
+        </div>
+
+        <p className="mt-2.5 text-sm font-medium leading-relaxed text-slate-100">
+          {insight.headline}
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {/* 1. Tren */}
+          <div className="rounded-xl border border-slate-400/10 bg-[#0D1119]/90 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                <TrendingUp className="h-3.5 w-3.5 text-sky-400" />
+                Arah Tren
+              </span>
+              <span
+                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                  insight.trend.tone === 'bull'
+                    ? 'bg-emerald-500/15 text-emerald-300'
+                    : insight.trend.tone === 'bear'
+                      ? 'bg-rose-500/15 text-rose-300'
+                      : 'bg-amber-500/15 text-amber-300'
+                }`}
+              >
+                {insight.trend.label}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              {insight.trend.explanation}
+            </p>
+          </div>
+
+          {/* 2. Momentum */}
+          <div className="rounded-xl border border-slate-400/10 bg-[#0D1119]/90 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                <Gauge className="h-3.5 w-3.5 text-sky-400" />
+                Momentum
+              </span>
+              <span
+                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                  insight.momentum.tone === 'bull'
+                    ? 'bg-emerald-500/15 text-emerald-300'
+                    : insight.momentum.tone === 'bear'
+                      ? 'bg-rose-500/15 text-rose-300'
+                      : 'bg-slate-800 text-slate-300'
+                }`}
+              >
+                {insight.momentum.label}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              {insight.momentum.explanation}
+            </p>
+          </div>
+
+          {/* 3. Volatilitas / Risiko */}
+          <div className="rounded-xl border border-slate-400/10 bg-[#0D1119]/90 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                <ShieldAlert className="h-3.5 w-3.5 text-amber-400" />
+                Tingkat Guncangan
+              </span>
+              <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                {insight.volatility.label}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              {insight.volatility.explanation}
+            </p>
+          </div>
+
+          {/* 4. Posisi Harga */}
+          <div className="rounded-xl border border-slate-400/10 bg-[#0D1119]/90 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                <Activity className="h-3.5 w-3.5 text-emerald-400" />
+                Posisi Harga
+              </span>
+              <span className="font-mono text-[10px] font-semibold text-sky-300">
+                {insight.pricePosition.pct}%
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full rounded-full bg-sky-400"
+                style={{ width: `${insight.pricePosition.pct}%` }}
+              />
+            </div>
+            <p className="mt-2 text-[11px] font-semibold text-slate-200">
+              {insight.pricePosition.label}
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+              {insight.pricePosition.explanation}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-sky-400/20 bg-sky-500/[0.06] px-3.5 py-2.5 text-xs text-slate-200">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
+          <p className="leading-relaxed">{insight.beginnerTip}</p>
+        </div>
+      </section>
+
+      {/* Clean Price Chart + Explained Key Statistics */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="xl:col-span-8">
           <CleanPriceChart
@@ -180,34 +296,34 @@ export function AssetAnalyticsView({
           />
         </div>
 
-        {/* Clean Statistical Summary Panel */}
+        {/* Beginner-Explained Price Levels */}
         <section className="data-card flex flex-col justify-between rounded-2xl p-4 sm:p-5 xl:col-span-4">
           <div>
             <div className="flex items-center gap-2 border-b border-slate-400/10 pb-3">
               <BarChart2 className="h-4 w-4 text-sky-400" />
               <div>
-                <h3 className="text-sm font-semibold text-slate-100">Ringkasan Statistik Harga</h3>
+                <h3 className="text-sm font-semibold text-slate-100">Angka Penting &amp; Artinya</h3>
                 <p className="text-[11px] text-slate-400">
-                  Metrik objektif dari {candles.length} data bar ({timeframe})
+                  Dihitung dari {candles.length} data grafik ({timeframe})
                 </p>
               </div>
             </div>
 
-            <dl className="mt-4 grid grid-cols-2 gap-3 font-mono text-xs tabular-nums">
+            <dl className="mt-4 grid grid-cols-2 gap-2.5 font-mono text-xs tabular-nums">
               <div className="rounded-xl bg-[#0D1119] p-3">
-                <dt className="font-sans text-[11px] text-slate-500">Tertinggi 24J</dt>
+                <dt className="font-sans text-[11px] text-slate-400">Tertinggi 24J</dt>
                 <dd className="mt-1 font-semibold text-emerald-400">
                   {formatAssetPrice(activeAsset.high24h, activeAsset.category, activeAsset.quoteCurrency)}
                 </dd>
               </div>
               <div className="rounded-xl bg-[#0D1119] p-3">
-                <dt className="font-sans text-[11px] text-slate-500">Terendah 24J</dt>
+                <dt className="font-sans text-[11px] text-slate-400">Terendah 24J</dt>
                 <dd className="mt-1 font-semibold text-rose-400">
                   {formatAssetPrice(activeAsset.low24h, activeAsset.category, activeAsset.quoteCurrency)}
                 </dd>
               </div>
               <div className="rounded-xl bg-[#0D1119] p-3">
-                <dt className="font-sans text-[11px] text-slate-500">Rata-Rata Periode</dt>
+                <dt className="font-sans text-[11px] text-slate-400">Harga Rata-Rata</dt>
                 <dd className="mt-1 font-semibold text-slate-100">
                   {periodStats
                     ? formatAssetPrice(periodStats.avgClose, activeAsset.category, activeAsset.quoteCurrency)
@@ -215,45 +331,42 @@ export function AssetAnalyticsView({
                 </dd>
               </div>
               <div className="rounded-xl bg-[#0D1119] p-3">
-                <dt className="font-sans text-[11px] text-slate-500">Volume 24J</dt>
+                <dt className="font-sans text-[11px] text-slate-400">Volume 24J</dt>
                 <dd className="mt-1 font-semibold text-slate-100">
                   {formatCompactNumber(activeAsset.volume24h)}
-                </dd>
-              </div>
-              <div className="rounded-xl bg-[#0D1119] p-3">
-                <dt className="font-sans text-[11px] text-slate-500">Volatilitas (ATR 14)</dt>
-                <dd className="mt-1 font-semibold text-amber-300">
-                  {stats ? `${stats.atrPercent}%` : '—'}
-                </dd>
-              </div>
-              <div className="rounded-xl bg-[#0D1119] p-3">
-                <dt className="font-sans text-[11px] text-slate-500">Indeks RSI (14)</dt>
-                <dd className="mt-1 font-semibold text-slate-100">
-                  {stats ? stats.rsi14.toFixed(1) : '—'}
                 </dd>
               </div>
             </dl>
           </div>
 
           {stats && (
-            <div className="mt-4 rounded-xl border border-slate-400/10 bg-[#0D1119] p-3">
-              <p className="text-[11px] font-medium text-slate-400">Level Acuan Harian (Pivot)</p>
-              <div className="mt-2 grid grid-cols-3 gap-2 font-mono text-[11px] tabular-nums">
+            <div className="mt-4 rounded-xl border border-slate-400/10 bg-[#0D1119] p-3.5">
+              <p className="text-xs font-semibold text-slate-200">
+                Area Batas Harga Harian (Support &amp; Resistance)
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                <strong className="text-emerald-400">Batas Bawah (Support)</strong> adalah area
+                harga tempat pembeli sering mulai masuk.{' '}
+                <strong className="text-rose-400">Batas Atas (Resistance)</strong> adalah area
+                tempat kenaikan harga sering tertahan.
+              </p>
+
+              <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-400/10 pt-2.5 font-mono text-[11px] tabular-nums">
                 <div>
-                  <span className="text-emerald-400">Support 1</span>
-                  <p className="mt-0.5 text-slate-200">
+                  <span className="font-sans text-[10px] text-emerald-400">Batas Bawah</span>
+                  <p className="mt-0.5 font-semibold text-slate-100">
                     {formatAssetPrice(stats.pivots.s1, activeAsset.category, activeAsset.quoteCurrency)}
                   </p>
                 </div>
                 <div>
-                  <span className="text-sky-300">Pivot</span>
-                  <p className="mt-0.5 text-slate-200">
+                  <span className="font-sans text-[10px] text-sky-300">Titik Tengah</span>
+                  <p className="mt-0.5 font-semibold text-slate-100">
                     {formatAssetPrice(stats.pivots.pivot, activeAsset.category, activeAsset.quoteCurrency)}
                   </p>
                 </div>
                 <div>
-                  <span className="text-rose-400">Resist 1</span>
-                  <p className="mt-0.5 text-slate-200">
+                  <span className="font-sans text-[10px] text-rose-400">Batas Atas</span>
+                  <p className="mt-0.5 font-semibold text-slate-100">
                     {formatAssetPrice(stats.pivots.r1, activeAsset.category, activeAsset.quoteCurrency)}
                   </p>
                 </div>
@@ -273,8 +386,8 @@ export function AssetAnalyticsView({
                 Tabel Riwayat Harga ({activeAsset.displaySymbol} · {timeframe})
               </h3>
               <p className="text-[11px] text-slate-400">
-                Catatan harga historis dalam zona waktu WIB (UTC+7) · Menampilkan{' '}
-                {recentCandles.length} dari {candles.length} data
+                Catatan harga historis dalam WIB (UTC+7) · Menampilkan {recentCandles.length} dari{' '}
+                {candles.length} data
               </p>
             </div>
           </div>
@@ -289,7 +402,7 @@ export function AssetAnalyticsView({
           </button>
         </div>
 
-        <div className="mt-3 max-h-[380px] overflow-auto">
+        <div className="mt-3 max-h-[340px] overflow-auto">
           <table className="w-full min-w-[680px] border-collapse text-left">
             <thead className="sticky top-0 bg-[#151C28]">
               <tr className="border-b border-slate-400/10 font-mono text-[10px] uppercase tracking-wider text-slate-500">

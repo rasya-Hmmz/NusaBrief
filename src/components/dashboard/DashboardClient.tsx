@@ -60,7 +60,7 @@ export function DashboardClient({
   const [sourcesActive, setSourcesActive] = useState<string[]>(initialSources);
 
   const [selectedSymbol, setSelectedSymbol] = useState<string>('IHSG');
-  const [showChartPanel, setShowChartPanel] = useState<boolean>(false);
+  const [showChartPanel, setShowChartPanel] = useState<boolean>(true);
   const [timeframe, setTimeframe] = useState<Timeframe>('1d');
   const [candles, setCandles] = useState<Candle[]>(initialCandles);
   const [candleSource, setCandleSource] = useState<string>(initialCandleSource);
