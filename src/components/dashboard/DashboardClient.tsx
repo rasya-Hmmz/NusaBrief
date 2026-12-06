@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
+  Calculator,
   Globe2,
   Newspaper,
   RefreshCw,
@@ -16,6 +17,7 @@ import { GlossaryDrawer } from './GlossaryDrawer';
 import { MarketDataTable } from './MarketDataTable';
 import { AssetAnalyticsView } from './AssetAnalyticsView';
 import { CrossRatesView } from './CrossRatesView';
+import { SimulatorView } from './SimulatorView';
 
 interface DashboardClientProps {
   initialAssets: MarketAsset[];
@@ -25,7 +27,7 @@ interface DashboardClientProps {
   initialCandleSource: string;
 }
 
-type DashboardView = 'news' | 'markets' | 'rates';
+type DashboardView = 'news' | 'markets' | 'rates' | 'simulator';
 
 const FAVORITES_KEY = 'ryuwi_data_favorites_v2';
 const BOOKMARKS_KEY = 'ryuwi_news_bookmarks_v1';
@@ -33,7 +35,8 @@ const BOOKMARKS_KEY = 'ryuwi_news_bookmarks_v1';
 const NAV_TABS: Array<{ id: DashboardView; label: string; icon: typeof Newspaper }> = [
   { id: 'news', label: 'Berita & Briefing', icon: Newspaper },
   { id: 'markets', label: 'Saham & Forex', icon: BarChart3 },
-  { id: 'rates', label: 'Kurs & Jadwal Bursa', icon: Globe2 },
+  { id: 'simulator', label: 'Simulasi Pemula', icon: Calculator },
+  { id: 'rates', label: 'Kurs & Jadwal', icon: Globe2 },
 ];
 
 function formatWibClock(date: Date): string {
@@ -338,6 +341,8 @@ export function DashboardClient({
             />
           </div>
         )}
+
+        {activeView === 'simulator' && <SimulatorView assets={assets} />}
 
         {activeView === 'rates' && <CrossRatesView assets={assets} />}
       </main>

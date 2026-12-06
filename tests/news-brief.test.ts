@@ -9,6 +9,8 @@ import {
 import {
   buildBeginnerAssetInsight,
   buildDailyBriefing,
+  calculateDcaSimulation,
+  calculateIdxLotScenario,
   detectGlossaryTermsInText,
   explainNewsImpact,
   formatRelativeWib,
@@ -188,5 +190,26 @@ describe('Market briefing & WIB formatter', () => {
     expect(insight.trend.label).toBe('Tren Menguat');
     expect(insight.pricePosition.pct).toBeGreaterThanOrEqual(75);
     expect(insight.beginnerTip).toContain('Tips pemula');
+  });
+
+  it('calculates IDX lot cost, net profit after broker fees, and break-even price', () => {
+    const res = calculateIdxLotScenario(10000, 2, 10);
+    expect(res.shares).toBe(200);
+    expect(res.pricePerLot).toBe(1_000_000);
+    expect(res.grossBuy).toBe(2_000_000);
+    expect(res.buyFee).toBe(3000); // 0.15%
+    expect(res.targetPrice).toBe(11000);
+    expect(res.sellFee).toBe(5500); // 0.25%
+    expect(res.netProfit).toBe(191_500);
+    expect(res.breakEvenPrice).toBeGreaterThan(10000);
+  });
+
+  it('calculates DCA routine savings projection with yearly snapshots', () => {
+    const dca = calculateDcaSimulation(1_000_000, 3, 12);
+    expect(dca.months).toBe(36);
+    expect(dca.totalContributed).toBe(36_000_000);
+    expect(dca.projectedValue).toBeGreaterThan(36_000_000);
+    expect(dca.estimatedGrowth).toBeGreaterThan(0);
+    expect(dca.yearlySnapshots).toHaveLength(3);
   });
 });

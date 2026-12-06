@@ -478,3 +478,113 @@ export function formatRelativeWib(isoDate: string, nowMs = Date.now()): string {
 
   return `${relative} · ${wibTime} WIB`;
 }
+
+export interface IdxLotResult {
+  shares: number;
+  pricePerLot: number;
+  grossBuy: number;
+  buyFee: number;
+  totalBuyCost: number;
+  targetPrice: number;
+  grossSell: number;
+  sellFee: number;
+  netSellProceeds: number;
+  netProfit: number;
+  netProfitPercent: number;
+  breakEvenPrice: number;
+}
+
+export function calculateIdxLotScenario(
+  sharePrice: number,
+  lots: number,
+  changePercent: number,
+  buyFeeRate = 0.0015,
+  sellFeeRate = 0.0025
+): IdxLotResult {
+  const safePrice = Math.max(1, Number.isFinite(sharePrice) ? sharePrice : 0);
+  const safeLots = Math.max(1, Math.floor(Number.isFinite(lots) ? lots : 1));
+  const safeChange = Number.isFinite(changePercent) ? changePercent : 0;
+
+  const shares = safeLots * 100;
+  const pricePerLot = safePrice * 100;
+  const grossBuy = safePrice * shares;
+  const buyFee = Math.round(grossBuy * buyFeeRate);
+  const totalBuyCost = grossBuy + buyFee;
+
+  const targetPrice = Math.max(1, Math.round(safePrice * (1 + safeChange / 100)));
+  const grossSell = targetPrice * shares;
+  const sellFee = Math.round(grossSell * sellFeeRate);
+  const netSellProceeds = grossSell - sellFee;
+
+  const netProfit = netSellProceeds - totalBuyCost;
+  const netProfitPercent = totalBuyCost > 0 ? Number(((netProfit / totalBuyCost) * 100).toFixed(2)) : 0;
+  const breakEvenPrice = Math.ceil((safePrice * (1 + buyFeeRate)) / (1 - sellFeeRate));
+
+  return {
+    shares,
+    pricePerLot,
+    grossBuy,
+    buyFee,
+    totalBuyCost,
+    targetPrice,
+    grossSell,
+    sellFee,
+    netSellProceeds,
+    netProfit,
+    netProfitPercent,
+    breakEvenPrice,
+  };
+}
+
+export interface DcaSimulationResult {
+  months: number;
+  totalContributed: number;
+  projectedValue: number;
+  estimatedGrowth: number;
+  growthPercent: number;
+  yearlySnapshots: Array<{ year: number; contributed: number; value: number }>;
+}
+
+export function calculateDcaSimulation(
+  monthlyAmount: number,
+  years: number,
+  annualReturnPercent: number
+): DcaSimulationResult {
+  const safeMonthly = Math.max(0, Number.isFinite(monthlyAmount) ? monthlyAmount : 0);
+  const safeYears = Math.max(1, Math.min(30, Math.floor(Number.isFinite(years) ? years : 1)));
+  const safeAnnual = Number.isFinite(annualReturnPercent) ? annualReturnPercent : 0;
+
+  const months = safeYears * 12;
+  const monthlyRate = safeAnnual / 100 / 12;
+
+  let balance = 0;
+  let contributed = 0;
+  const yearlySnapshots: Array<{ year: number; contributed: number; value: number }> = [];
+
+  for (let m = 1; m <= months; m += 1) {
+    contributed += safeMonthly;
+    balance = (balance + safeMonthly) * (1 + monthlyRate);
+    if (m % 12 === 0) {
+      yearlySnapshots.push({
+        year: m / 12,
+        contributed: Math.round(contributed),
+        value: Math.round(balance),
+      });
+    }
+  }
+
+  const projectedValue = Math.round(balance);
+  const totalContributed = Math.round(contributed);
+  const estimatedGrowth = projectedValue - totalContributed;
+  const growthPercent =
+    totalContributed > 0 ? Number(((estimatedGrowth / totalContributed) * 100).toFixed(1)) : 0;
+
+  return {
+    months,
+    totalContributed,
+    projectedValue,
+    estimatedGrowth,
+    growthPercent,
+    yearlySnapshots,
+  };
+}
