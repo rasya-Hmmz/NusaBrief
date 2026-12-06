@@ -9,6 +9,7 @@ import { NewsReaderDrawer } from './NewsReaderDrawer';
 import { GlossaryDrawer } from './GlossaryDrawer';
 import { MarketDataTable } from './MarketDataTable';
 import { AssetAnalyticsView } from './AssetAnalyticsView';
+import { AssetCompareCard } from './AssetCompareCard';
 import { CrossRatesView } from './CrossRatesView';
 import { SimulatorView } from './SimulatorView';
 
@@ -326,6 +327,7 @@ export function DashboardClient({
             <AssetAnalyticsView
               assets={assets}
               activeAsset={activeAsset}
+              articles={articles}
               candles={candles}
               timeframe={timeframe}
               candleSource={candleSource}
@@ -334,7 +336,9 @@ export function DashboardClient({
               onSelectAsset={handleSelectAssetInAnalytics}
               onTimeframeChange={handleTimeframeChange}
               onToggleFavorite={toggleFavorite}
+              onOpenArticle={setReadingArticle}
             />
+            <AssetCompareCard assets={assets} onInspectAsset={handleInspectAsset} />
             <MarketDataTable
               assets={assets}
               selectedSymbol={activeAsset.symbol}

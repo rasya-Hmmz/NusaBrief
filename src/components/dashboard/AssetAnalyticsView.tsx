@@ -1,19 +1,24 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Download, Star } from 'lucide-react';
-import type { Candle, MarketAsset, Timeframe } from '@/lib/types';
+import { ArrowUpRight, Download, Newspaper, Star } from 'lucide-react';
+import type { Candle, MarketAsset, NewsArticle, Timeframe } from '@/lib/types';
 import {
   computeTechnicalSummary,
   formatAssetPrice,
   formatCompactNumber,
 } from '@/lib/trading-math';
-import { buildBeginnerAssetInsight } from '@/lib/market-brief';
+import {
+  buildBeginnerAssetInsight,
+  explainNewsImpact,
+  formatRelativeWib,
+} from '@/lib/market-brief';
 import { CleanPriceChart } from './CleanPriceChart';
 
 interface AssetAnalyticsViewProps {
   assets: MarketAsset[];
   activeAsset: MarketAsset;
+  articles: NewsArticle[];
   candles: Candle[];
   timeframe: Timeframe;
   candleSource: string;
@@ -22,6 +27,7 @@ interface AssetAnalyticsViewProps {
   onSelectAsset: (symbol: string) => void;
   onTimeframeChange: (tf: Timeframe) => void;
   onToggleFavorite: (symbol: string) => void;
+  onOpenArticle: (article: NewsArticle) => void;
 }
 
 function formatWibDateTime(unixMs: number): string {
@@ -38,6 +44,7 @@ function formatWibDateTime(unixMs: number): string {
 export function AssetAnalyticsView({
   assets,
   activeAsset,
+  articles,
   candles,
   timeframe,
   candleSource,
@@ -46,6 +53,7 @@ export function AssetAnalyticsView({
   onSelectAsset,
   onTimeframeChange,
   onToggleFavorite,
+  onOpenArticle,
 }: AssetAnalyticsViewProps) {
   const stats = useMemo(() => computeTechnicalSummary(candles), [candles]);
   const insight = useMemo(
@@ -53,6 +61,40 @@ export function AssetAnalyticsView({
     [activeAsset, candles, stats]
   );
   const recentCandles = useMemo(() => [...candles].reverse().slice(0, 20), [candles]);
+
+  const { relatedNews, isDirectMatch } = useMemo(() => {
+    const symKey = activeAsset.displaySymbol.toUpperCase();
+    const nameToken = activeAsset.name.split(' ')[0]?.toLowerCase() ?? '';
+
+    const direct = articles.filter(
+      (a) =>
+        a.relatedSymbols.some((s) => s.toUpperCase() === symKey) ||
+        a.title.toUpperCase().includes(symKey) ||
+        (nameToken.length >= 4 && a.title.toLowerCase().includes(nameToken))
+    );
+
+    if (direct.length > 0) {
+      return { relatedNews: direct.slice(0, 3), isDirectMatch: true };
+    }
+
+    const fallbackCat =
+      activeAsset.category === 'idx'
+        ? 'idx'
+        : activeAsset.category === 'global'
+          ? 'global'
+          : activeAsset.category === 'forex'
+            ? 'forex'
+            : null;
+
+    const sectorNews = fallbackCat
+      ? articles.filter((a) => a.category === fallbackCat)
+      : articles;
+
+    return {
+      relatedNews: (sectorNews.length > 0 ? sectorNews : articles).slice(0, 3),
+      isDirectMatch: false,
+    };
+  }, [activeAsset, articles]);
 
   const periodStats = useMemo(() => {
     if (candles.length === 0) return null;
@@ -343,6 +385,88 @@ export function AssetAnalyticsView({
           )}
         </section>
       </div>
+
+      {/* Related News Directly Linked to Active Asset */}
+      {relatedNews.length > 0 && (
+        <section className="editorial-card rounded-2xl p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE5DC] pb-3.5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF8F4] text-[#9B1C31] ring-1 ring-[#E5E0D6]">
+                <Newspaper className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="font-serif text-lg font-bold text-[#141311]">
+                  {isDirectMatch
+                    ? `Berita Terbaru Terkait ${activeAsset.displaySymbol}`
+                    : `Berita Sektor Terkait ${activeAsset.displaySymbol}`}
+                </h3>
+                <p className="text-[11px] text-[#6E6960]">
+                  Baca berita pemicunya sambil mencocokkan dengan pergerakan grafik di atas
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {relatedNews.map((article) => {
+              const impact = explainNewsImpact(article);
+              return (
+                <article
+                  key={article.id}
+                  className="group flex flex-col justify-between rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-4 transition hover:border-[#141311] hover:bg-white"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-[#4E4A44] ring-1 ring-[#EAE5DC]">
+                        {article.topic}
+                      </span>
+                      <span
+                        className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
+                          impact.tone === 'bull'
+                            ? 'bg-[#E6F4EA] text-[#14532D]'
+                            : impact.tone === 'bear'
+                              ? 'bg-[#FCEAEA] text-[#991B1B]'
+                              : 'bg-white text-[#6E6960]'
+                        }`}
+                      >
+                        {impact.sentimentLabel}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenArticle(article)}
+                      className="mt-2.5 block text-left"
+                    >
+                      <h4 className="text-balance line-clamp-2 font-serif text-base font-bold leading-snug text-[#141311] group-hover:text-[#9B1C31]">
+                        {article.title}
+                      </h4>
+                    </button>
+
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4E4A44]">
+                      {article.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EAE5DC] pt-2.5 text-[11px] text-[#6E6960]">
+                    <span className="truncate font-medium text-[#3C3934]">
+                      {article.source} · {formatRelativeWib(article.publishedAt)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenArticle(article)}
+                      className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-[#9B1C31] hover:underline"
+                    >
+                      Pahami
+                      <ArrowUpRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Historical Price Dataset Table */}
       <section className="editorial-card rounded-2xl p-5 sm:p-6">
