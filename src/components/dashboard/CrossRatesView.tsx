@@ -8,11 +8,12 @@ interface CrossRatesViewProps {
   assets: MarketAsset[];
 }
 
-type CurrencyCode = 'USD' | 'IDR' | 'EUR' | 'GBP' | 'JPY' | 'AUD';
+type CurrencyCode = 'USD' | 'IDR' | 'SGD' | 'EUR' | 'GBP' | 'JPY' | 'AUD';
 
 const CURRENCIES: Array<{ code: CurrencyCode; label: string }> = [
   { code: 'USD', label: 'Dolar AS' },
   { code: 'IDR', label: 'Rupiah Indonesia' },
+  { code: 'SGD', label: 'Dolar Singapura' },
   { code: 'EUR', label: 'Euro' },
   { code: 'GBP', label: 'Poundsterling' },
   { code: 'JPY', label: 'Yen Jepang' },
@@ -86,6 +87,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
       assets.find((a) => a.symbol === sym)?.price ?? fallback;
 
     const usdIdr = findPrice('USDIDR', 15940);
+    const sgdIdr = findPrice('SGDIDR', 11920);
     const eurUsd = findPrice('EURUSD', 1.0542);
     const gbpUsd = findPrice('GBPUSD', 1.2684);
     const usdJpy = findPrice('USDJPY', 150.45);
@@ -94,6 +96,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
     const map: Record<CurrencyCode, number> = {
       USD: 1,
       IDR: 1 / usdIdr,
+      SGD: sgdIdr / usdIdr,
       EUR: eurUsd,
       GBP: gbpUsd,
       JPY: 1 / usdJpy,
@@ -116,7 +119,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
     setToCode(fromCode);
   };
 
-  const matrixCodes: CurrencyCode[] = ['USD', 'IDR', 'EUR', 'GBP', 'JPY', 'AUD'];
+  const matrixCodes: CurrencyCode[] = ['USD', 'IDR', 'SGD', 'EUR', 'GBP', 'JPY', 'AUD'];
 
   return (
     <div className="flex flex-col gap-6">
@@ -204,9 +207,9 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
           <div className="mt-4 flex flex-wrap gap-1.5">
             {[
               { label: '1 USD → IDR', a: '1', f: 'USD' as CurrencyCode, t: 'IDR' as CurrencyCode },
+              { label: '100 SGD → IDR', a: '100', f: 'SGD' as CurrencyCode, t: 'IDR' as CurrencyCode },
               { label: '10 Juta IDR → USD', a: '10000000', f: 'IDR' as CurrencyCode, t: 'USD' as CurrencyCode },
               { label: '100 EUR → IDR', a: '100', f: 'EUR' as CurrencyCode, t: 'IDR' as CurrencyCode },
-              { label: '1000 JPY → IDR', a: '1000', f: 'JPY' as CurrencyCode, t: 'IDR' as CurrencyCode },
             ].map((preset) => (
               <button
                 key={preset.label}

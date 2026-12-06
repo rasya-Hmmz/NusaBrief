@@ -162,6 +162,9 @@ export function AssetAnalyticsView({
             </span>
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
               Sumber: {activeAsset.dataSource}
+              {activeAsset.marketTime
+                ? ` · Bursa ${formatWibDateTime(Date.parse(activeAsset.marketTime))} WIB`
+                : ''}
             </span>
             <button
               type="button"
@@ -342,6 +345,38 @@ export function AssetAnalyticsView({
                 </dd>
               </div>
             </dl>
+
+            {activeAsset.fiftyTwoWeekLow != null && activeAsset.fiftyTwoWeekHigh != null && (
+              <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3">
+                {(() => {
+                  const lo = activeAsset.fiftyTwoWeekLow!;
+                  const hi = activeAsset.fiftyTwoWeekHigh!;
+                  const pct52 =
+                    hi > lo
+                      ? Math.round(Math.max(0, Math.min(100, ((activeAsset.price - lo) / (hi - lo)) * 100)))
+                      : 50;
+                  return (
+                    <>
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-[#141311]">Rentang 1 Tahun (52 Minggu)</span>
+                        <span className="font-mono font-bold text-[#9B1C31]">{pct52}%</span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E0D6]">
+                        <div className="h-full rounded-full bg-[#141311]" style={{ width: `${pct52}%` }} />
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-[#6E6960] tabular-nums">
+                        <span>
+                          Terendah: {formatAssetPrice(lo, activeAsset.category, activeAsset.quoteCurrency)}
+                        </span>
+                        <span>
+                          Tertinggi: {formatAssetPrice(hi, activeAsset.category, activeAsset.quoteCurrency)}
+                        </span>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            )}
           </div>
 
           {stats && (

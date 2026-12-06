@@ -238,7 +238,7 @@ export function DashboardClient({
               </h1>
               <span className="hidden items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[#D8D3C8] lg:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                LIVE
+                {assets.filter((a) => a.isLive).length}/{assets.length} LIVE
               </span>
             </div>
           </div>

@@ -14,7 +14,7 @@ interface AssetDefinition {
 }
 
 export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
-  // Macro Benchmarks & Commodities (Yahoo Finance)
+  // Macro Benchmarks & Commodities (8 Live Verified via Yahoo Finance)
   {
     symbol: 'IHSG',
     displaySymbol: 'IHSG',
@@ -52,6 +52,30 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackVolume: 0,
   },
   {
+    symbol: 'N225',
+    displaySymbol: 'NIKKEI 225',
+    name: 'Nikkei 225 Index (Jepang)',
+    category: 'macro',
+    exchange: 'TSE',
+    quoteCurrency: 'PTS',
+    yahooSymbol: '^N225',
+    fallbackPrice: 39200,
+    fallbackChange: 0.35,
+    fallbackVolume: 0,
+  },
+  {
+    symbol: 'HSI',
+    displaySymbol: 'HANG SENG',
+    name: 'Hang Seng Index (Hong Kong)',
+    category: 'macro',
+    exchange: 'HKEX',
+    quoteCurrency: 'PTS',
+    yahooSymbol: '^HSI',
+    fallbackPrice: 20450,
+    fallbackChange: -0.22,
+    fallbackVolume: 0,
+  },
+  {
     symbol: 'DXY',
     displaySymbol: 'DXY',
     name: 'US Dollar Index',
@@ -59,7 +83,7 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     exchange: 'ICE',
     quoteCurrency: 'PTS',
     yahooSymbol: 'DX-Y.NYB',
-    fallbackPrice: 106.35,
+    fallbackPrice: 105.0,
     fallbackChange: -0.14,
     fallbackVolume: 0,
   },
@@ -75,8 +99,20 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackChange: 0.68,
     fallbackVolume: 0,
   },
+  {
+    symbol: 'WTI',
+    displaySymbol: 'MINYAK WTI',
+    name: 'Minyak Mentah Dunia (WTI Crude)',
+    category: 'macro',
+    exchange: 'NYMEX',
+    quoteCurrency: 'USD',
+    yahooSymbol: 'CL=F',
+    fallbackPrice: 72.4,
+    fallbackChange: 0.45,
+    fallbackVolume: 0,
+  },
 
-  // Saham Indonesia (IDX Blue Chips via Yahoo Finance)
+  // Saham Indonesia (8 IDX Blue Chips Multi-Sektor via Yahoo Finance)
   {
     symbol: 'BBCA.JK',
     displaySymbol: 'BBCA',
@@ -114,6 +150,18 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackVolume: 88_400_000,
   },
   {
+    symbol: 'BBNI.JK',
+    displaySymbol: 'BBNI',
+    name: 'Bank Negara Indonesia Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'BBNI.JK',
+    fallbackPrice: 4950,
+    fallbackChange: 0.4,
+    fallbackVolume: 52_000_000,
+  },
+  {
     symbol: 'TLKM.JK',
     displaySymbol: 'TLKM',
     name: 'Telkom Indonesia Tbk',
@@ -137,8 +185,32 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackChange: 0.5,
     fallbackVolume: 41_200_000,
   },
+  {
+    symbol: 'ICBP.JK',
+    displaySymbol: 'ICBP',
+    name: 'Indofood CBP Sukses Makmur Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'ICBP.JK',
+    fallbackPrice: 11250,
+    fallbackChange: 0.22,
+    fallbackVolume: 8_400_000,
+  },
+  {
+    symbol: 'UNTR.JK',
+    displaySymbol: 'UNTR',
+    name: 'United Tractors Tbk',
+    category: 'idx',
+    exchange: 'IDX',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'UNTR.JK',
+    fallbackPrice: 26400,
+    fallbackChange: 0.65,
+    fallbackVolume: 3_900_000,
+  },
 
-  // Saham Global (US Mega-Cap via Yahoo Finance)
+  // Saham Global (6 US Mega-Cap via Yahoo Finance)
   {
     symbol: 'NVDA',
     displaySymbol: 'NVDA',
@@ -176,16 +248,16 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackVolume: 22_400_000,
   },
   {
-    symbol: 'TSLA',
-    displaySymbol: 'TSLA',
-    name: 'Tesla, Inc.',
+    symbol: 'GOOGL',
+    displaySymbol: 'GOOGL',
+    name: 'Alphabet Inc. (Google)',
     category: 'global',
     exchange: 'NASDAQ',
     quoteCurrency: 'USD',
-    yahooSymbol: 'TSLA',
-    fallbackPrice: 352.1,
-    fallbackChange: -1.34,
-    fallbackVolume: 82_000_000,
+    yahooSymbol: 'GOOGL',
+    fallbackPrice: 185.2,
+    fallbackChange: 0.54,
+    fallbackVolume: 24_800_000,
   },
   {
     symbol: 'AMZN',
@@ -199,8 +271,20 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     fallbackChange: 1.12,
     fallbackVolume: 39_600_000,
   },
+  {
+    symbol: 'TSLA',
+    displaySymbol: 'TSLA',
+    name: 'Tesla, Inc.',
+    category: 'global',
+    exchange: 'NASDAQ',
+    quoteCurrency: 'USD',
+    yahooSymbol: 'TSLA',
+    fallbackPrice: 352.1,
+    fallbackChange: -1.34,
+    fallbackVolume: 82_000_000,
+  },
 
-  // Forex (Live Yahoo FX + Open ER fallback)
+  // Forex (6 Live Pairs: Rupiah + Major FX via Yahoo Finance + Open ER fallback)
   {
     symbol: 'USDIDR',
     displaySymbol: 'USD/IDR',
@@ -211,6 +295,18 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
     yahooSymbol: 'IDR=X',
     fallbackPrice: 15940,
     fallbackChange: 0.14,
+    fallbackVolume: 0,
+  },
+  {
+    symbol: 'SGDIDR',
+    displaySymbol: 'SGD/IDR',
+    name: 'Dolar Singapura / Rupiah',
+    category: 'forex',
+    exchange: 'FX Spot',
+    quoteCurrency: 'IDR',
+    yahooSymbol: 'SGDIDR=X',
+    fallbackPrice: 11920,
+    fallbackChange: 0.11,
     fallbackVolume: 0,
   },
   {
@@ -263,13 +359,13 @@ export const WATCHLIST_DEFINITIONS: AssetDefinition[] = [
   },
 ];
 
-async function fetchWithTimeout(url: string, timeoutMs = 4500): Promise<Response> {
+async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { 'User-Agent': 'RYUWI-MarketBrief/1.0' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RYUWI-MarketBrief/1.0)' },
       cache: 'no-store',
     });
   } finally {
@@ -280,23 +376,50 @@ async function fetchWithTimeout(url: string, timeoutMs = 4500): Promise<Response
 async function fetchYahooQuote(yahooSymbol: string): Promise<Partial<MarketAsset> | null> {
   try {
     const res = await fetchWithTimeout(
-      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=1d&range=5d`
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=1d&range=1mo`
     );
     if (!res.ok) return null;
     const json = await res.json();
-    const meta = json?.chart?.result?.[0]?.meta;
+    const result = json?.chart?.result?.[0];
+    const meta = result?.meta;
     if (!meta || typeof meta.regularMarketPrice !== 'number') return null;
 
     const price = Number(meta.regularMarketPrice);
-    const prev = Number(meta.chartPreviousClose || meta.previousClose || price);
+    const closesRaw: unknown[] = result?.indicators?.quote?.[0]?.close ?? [];
+    const validCloses = closesRaw
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0);
+
+    // Accurate previous trading day close from history or meta
+    const prevFromHistory =
+      validCloses.length >= 2 ? validCloses[validCloses.length - 2] : undefined;
+    const prev = Number(
+      meta.previousClose || prevFromHistory || meta.chartPreviousClose || price
+    );
     const changePercent = prev > 0 ? ((price - prev) / prev) * 100 : 0;
+
+    const sparkline = validCloses.slice(-10);
+    if (sparkline.length > 0 && sparkline[sparkline.length - 1] !== price) {
+      sparkline.push(price);
+    }
+
+    const marketTime =
+      typeof meta.regularMarketTime === 'number'
+        ? new Date(meta.regularMarketTime * 1000).toISOString()
+        : undefined;
 
     return {
       price,
+      previousClose: prev,
       changePercent: Number(changePercent.toFixed(2)),
       high24h: Number(meta.regularMarketDayHigh || price * 1.012),
       low24h: Number(meta.regularMarketDayLow || price * 0.988),
+      fiftyTwoWeekHigh:
+        typeof meta.fiftyTwoWeekHigh === 'number' ? Number(meta.fiftyTwoWeekHigh) : undefined,
+      fiftyTwoWeekLow:
+        typeof meta.fiftyTwoWeekLow === 'number' ? Number(meta.fiftyTwoWeekLow) : undefined,
       volume24h: Number(meta.regularMarketVolume || 0),
+      sparkline: sparkline.length >= 2 ? sparkline : undefined,
+      marketTime,
       isLive: true,
     };
   } catch {
@@ -351,6 +474,7 @@ export async function getMarketOverview(): Promise<{
     if (!live && def.category === 'forex' && fxRates) {
       let fxPrice: number | null = null;
       if (def.symbol === 'USDIDR' && fxRates.IDR) fxPrice = fxRates.IDR;
+      if (def.symbol === 'SGDIDR' && fxRates.IDR && fxRates.SGD) fxPrice = fxRates.IDR / fxRates.SGD;
       if (def.symbol === 'EURUSD' && fxRates.EUR) fxPrice = 1 / fxRates.EUR;
       if (def.symbol === 'GBPUSD' && fxRates.GBP) fxPrice = 1 / fxRates.GBP;
       if (def.symbol === 'USDJPY' && fxRates.JPY) fxPrice = fxRates.JPY;
@@ -389,10 +513,15 @@ export async function getMarketOverview(): Promise<{
       quoteCurrency: def.quoteCurrency,
       yahooSymbol: def.yahooSymbol,
       price,
+      previousClose: live?.previousClose,
       changePercent: Number((live?.changePercent ?? def.fallbackChange).toFixed(2)),
       high24h: live?.high24h ?? Number((price * 1.018).toFixed(4)),
       low24h: live?.low24h ?? Number((price * 0.982).toFixed(4)),
+      fiftyTwoWeekHigh: live?.fiftyTwoWeekHigh,
+      fiftyTwoWeekLow: live?.fiftyTwoWeekLow,
       volume24h: live?.volume24h ?? def.fallbackVolume,
+      sparkline: live?.sparkline,
+      marketTime: live?.marketTime,
       isLive: Boolean(live?.isLive),
       updatedAt: nowIso,
     };

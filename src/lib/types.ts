@@ -10,12 +10,17 @@ export interface MarketAsset {
   exchange: string;
   dataSource: string;
   price: number;
+  previousClose?: number;
   changePercent: number;
   high24h: number;
   low24h: number;
+  fiftyTwoWeekHigh?: number;
+  fiftyTwoWeekLow?: number;
   volume24h: number;
   quoteCurrency: string;
   yahooSymbol?: string;
+  sparkline?: number[];
+  marketTime?: string;
   isLive: boolean;
   updatedAt: string;
 }

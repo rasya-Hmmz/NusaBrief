@@ -13,20 +13,23 @@ interface BenchmarkStripProps {
 
 const STRIP_SYMBOLS = ['IHSG', 'SPX', 'USDIDR', 'EURUSD', 'DXY', 'XAUUSD'];
 
-function buildSparklinePoints(symbol: string, changePercent: number): string {
-  // Deterministic visual curve reflecting directional move so each ticker has a crisp sparkline
-  let seed = 0;
-  for (let i = 0; i < symbol.length; i += 1) seed += symbol.charCodeAt(i) * (i + 3);
-  const up = changePercent >= 0;
-  const pts: number[] = [];
-  for (let i = 0; i < 8; i += 1) {
-    const progress = i / 7;
-    const trend = up ? 14 - progress * 9 : 5 + progress * 9;
-    const wave = Math.sin(seed + i * 1.4) * 2.2;
-    const y = Math.max(2, Math.min(18, trend + wave));
-    pts.push(y);
+function buildSparklinePoints(asset: MarketAsset): string {
+  const series = asset.sparkline && asset.sparkline.length >= 2 ? asset.sparkline : null;
+  if (series) {
+    const min = Math.min(...series);
+    const max = Math.max(...series);
+    const span = max - min || max * 0.01 || 1;
+    return series
+      .map((val, idx) => {
+        const x = (idx / (series.length - 1)) * 50;
+        const y = 18 - ((val - min) / span) * 16;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
   }
-  return pts.map((y, i) => `${(i * 7).toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const yStart = asset.changePercent >= 0 ? 15 : 5;
+  const yEnd = asset.changePercent >= 0 ? 5 : 15;
+  return `0,${yStart} 50,${yEnd}`;
 }
 
 export function BenchmarkStrip({ assets, onSelectAsset }: BenchmarkStripProps) {
@@ -44,7 +47,7 @@ export function BenchmarkStrip({ assets, onSelectAsset }: BenchmarkStripProps) {
             const isUp = item.changePercent >= 0;
             const hint = BENCHMARK_HINTS[item.symbol];
             const isHintOpen = activeHint === item.symbol;
-            const sparkPoints = buildSparklinePoints(item.symbol, item.changePercent);
+            const sparkPoints = buildSparklinePoints(item);
 
             return (
               <div
