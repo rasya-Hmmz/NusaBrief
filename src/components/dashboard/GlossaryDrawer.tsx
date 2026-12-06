@@ -44,22 +44,22 @@ export function GlossaryDrawer({ open, onClose }: GlossaryDrawerProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#171614]/50"
+      className="fixed inset-0 z-50 flex justify-end bg-[#141311]/55 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Kamus Istilah Pasar"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-lg flex-col border-l-2 border-[#171614] bg-[#FBF8F2] text-[#171614] shadow-2xl"
+        className="flex h-full w-full max-w-lg flex-col bg-[#FFFFFF] text-[#141311] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#D6CEC0] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#EAE5DC] px-6 py-4">
           <div>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B2635]">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B1C31]">
               Referensi Pembaca
             </p>
-            <h2 className="mt-0.5 font-serif text-xl font-bold text-[#171614]">
+            <h2 className="mt-0.5 font-serif text-xl font-bold text-[#141311]">
               Kamus Istilah Pasar
             </h2>
           </div>
@@ -67,34 +67,34 @@ export function GlossaryDrawer({ open, onClose }: GlossaryDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup kamus"
-            className="p-1 text-[#6F695F] transition hover:text-[#171614]"
+            className="rounded-lg p-1.5 text-[#6E6960] transition hover:bg-[#F5F3EE] hover:text-[#141311]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="border-b border-[#D6CEC0] bg-[#F6F1E7] px-6 py-3.5">
+        <div className="border-b border-[#EAE5DC] bg-[#FAF8F4] px-6 py-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6F695F]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6960]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari istilah: IHSG, DXY, Hawkish, BI Rate..."
-              className="editorial-input w-full py-2 pl-9 pr-3 text-xs placeholder:text-[#8C857B]"
+              className="editorial-input w-full rounded-xl py-2 pl-9 pr-3 text-xs placeholder:text-[#8C857B]"
             />
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`border-b-2 pb-1 text-[11px] font-semibold transition ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                   category === cat
-                    ? 'border-[#8B2635] text-[#8B2635]'
-                    : 'border-transparent text-[#6F695F] hover:text-[#171614]'
+                    ? 'bg-[#141311] text-[#FAF8F4]'
+                    : 'bg-[#EFECE4] text-[#4E4A44] hover:text-[#141311]'
                 }`}
               >
                 {cat}
@@ -103,22 +103,25 @@ export function GlossaryDrawer({ open, onClose }: GlossaryDrawerProps) {
           </div>
         </div>
 
-        <div className="flex-1 divide-y divide-[#D6CEC0] overflow-y-auto px-6">
+        <div className="flex-1 space-y-3 overflow-y-auto px-6 py-5">
           {items.map((item) => (
-            <article key={item.term} className="py-4">
+            <article
+              key={item.term}
+              className="rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-4"
+            >
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-serif text-base font-bold text-[#171614]">{item.term}</h3>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8B2635]">
+                <h3 className="font-serif text-base font-bold text-[#141311]">{item.term}</h3>
+                <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#9B1C31] ring-1 ring-[#EAE5DC]">
                   {item.category}
                 </span>
               </div>
-              <p className="mt-1 text-xs font-semibold text-[#3F3B35]">{item.short}</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#6F695F]">{item.detail}</p>
+              <p className="mt-1.5 text-xs font-semibold text-[#141311]">{item.short}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#4E4A44]">{item.detail}</p>
             </article>
           ))}
 
           {items.length === 0 && (
-            <p className="py-10 text-center text-xs text-[#6F695F]">
+            <p className="py-10 text-center text-xs text-[#6E6960]">
               Istilah &ldquo;{query}&rdquo; tidak ditemukan di kamus.
             </p>
           )}

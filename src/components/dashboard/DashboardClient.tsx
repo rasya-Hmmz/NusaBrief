@@ -222,63 +222,62 @@ export function DashboardClient({
   if (!activeAsset) return null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F1E7] text-[#171614]">
-      {/* Editorial Broadsheet Masthead */}
-      <header className="bg-[#F6F1E7]">
-        {/* Top Utility Strip */}
-        <div className="border-b border-[#D6CEC0]">
-          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px] text-[#6F695F] sm:px-6">
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-[#3F3B35]">{todayLabel}</span>
-              {lastUpdatedLabel && (
-                <>
-                  <span>·</span>
-                  <span className="font-mono">Pembaruan {lastUpdatedLabel}</span>
-                </>
-              )}
+    <div className="flex min-h-screen flex-col bg-[#F5F3EE] text-[#141311]">
+      {/* High-Contrast Charcoal Editorial Masthead */}
+      <header className="sticky top-0 z-30 bg-[#141311] text-[#F5F3EE] shadow-md">
+        <div className="border-b border-white/10">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+            {/* Brand */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#9B1C31] font-serif text-lg font-bold text-[#FAF8F4]">
+                R
+              </div>
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h1 className="font-serif text-xl font-bold tracking-tight text-[#FAF8F4] sm:text-2xl">
+                    RYUWI Market Brief
+                  </h1>
+                  <span className="hidden items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] text-[#D8D3C8] sm:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    LIVE
+                  </span>
+                </div>
+                <p className="hidden text-[11px] text-[#A8A297] sm:block">
+                  {todayLabel}
+                  {lastUpdatedLabel ? ` · Pembaruan ${lastUpdatedLabel}` : ''}
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-4">
+            {/* Right Controls */}
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setGlossaryOpen(true)}
-                className="inline-flex items-center gap-1.5 font-medium text-[#171614] underline-offset-4 transition hover:text-[#8B2635] hover:underline"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-[#F5F3EE] transition hover:bg-white/[0.12]"
               >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>Kamus Istilah Pasar</span>
+                <BookOpen className="h-3.5 w-3.5 text-[#E5A3AD]" />
+                <span>Kamus Pasar</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void refreshAll(true)}
                 disabled={refreshing}
-                className="inline-flex items-center gap-1.5 font-medium text-[#3F3B35] transition hover:text-[#171614] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#141311] transition hover:bg-[#EAE5DC] disabled:opacity-60"
               >
-                <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin text-[#8B2635]' : ''}`} />
-                <span>Perbarui</span>
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#9B1C31]' : ''}`} />
+                <span className="hidden sm:inline">Perbarui</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Masthead Title */}
-        <div className="mx-auto max-w-[1320px] px-4 py-5 text-center sm:px-6 sm:py-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#8B2635]">
-            Saham Indonesia (IDX) · Pasar Global · Valuta Asing
-          </p>
-          <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-[#171614] sm:text-4xl">
-            RYUWI Market Brief
-          </h1>
-          <p className="mt-1 text-xs text-[#6F695F]">
-            Berita pasar terupdate dan analisis sederhana yang mudah dipahami pembaca Indonesia
-          </p>
-        </div>
-
-        {/* Section Navigation Bar (Sticky) */}
-        <div className="sticky top-0 z-30 border-y-2 border-t border-b-[#171614] border-t-[#D6CEC0] bg-[#F6F1E7]/95 backdrop-blur-xs">
+        {/* Navigation Strip */}
+        <div className="border-b border-white/10 bg-[#1A1916]">
           <nav
             aria-label="Navigasi utama"
-            className="mx-auto flex max-w-[1320px] items-center justify-start gap-6 overflow-x-auto px-4 sm:justify-center sm:px-6"
+            className="mx-auto flex max-w-[1320px] items-center gap-1 overflow-x-auto px-4 sm:px-6"
           >
             {NAV_TABS.map((tab) => {
               const isActive = activeView === tab.id;
@@ -287,13 +286,14 @@ export function DashboardClient({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveView(tab.id)}
-                  className={`shrink-0 border-b-2 py-3 text-xs font-semibold uppercase tracking-[0.08em] transition ${
-                    isActive
-                      ? 'border-[#8B2635] text-[#8B2635]'
-                      : 'border-transparent text-[#4A463F] hover:text-[#171614]'
+                  className={`relative shrink-0 px-3.5 py-2.5 text-xs font-semibold tracking-wide transition ${
+                    isActive ? 'text-[#FAF8F4]' : 'text-[#A8A297] hover:text-[#FAF8F4]'
                   }`}
                 >
                   {tab.label}
+                  {isActive && (
+                    <span className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-t-full bg-[#C93B52]" />
+                  )}
                 </button>
               );
             })}
@@ -301,12 +301,13 @@ export function DashboardClient({
         </div>
       </header>
 
-      {/* Main Broadsheet Container */}
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
-        {(activeView === 'news' || activeView === 'markets') && (
-          <BenchmarkStrip assets={assets} onSelectAsset={handleInspectAsset} />
-        )}
+      {/* Dark Live Sparkline Ticker Bar */}
+      {(activeView === 'news' || activeView === 'markets') && (
+        <BenchmarkStrip assets={assets} onSelectAsset={handleInspectAsset} />
+      )}
 
+      {/* Main Ivory Reading Canvas */}
+      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-7 px-4 py-6 sm:px-6 sm:py-8">
         {activeView === 'news' && (
           <NewsBriefingHub
             assets={assets}
@@ -321,7 +322,7 @@ export function DashboardClient({
         )}
 
         {activeView === 'markets' && (
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-7">
             <AssetAnalyticsView
               assets={assets}
               activeAsset={activeAsset}
@@ -350,15 +351,15 @@ export function DashboardClient({
         {activeView === 'rates' && <CrossRatesView assets={assets} />}
       </main>
 
-      {/* Editorial Colophon Footer */}
-      <footer className="mt-8 border-t-2 border-[#171614] bg-[#EDE6D8]/60">
-        <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-4 py-5 text-center text-[11px] text-[#6F695F] sm:flex-row sm:px-6 sm:text-left">
+      {/* Editorial Footer */}
+      <footer className="mt-10 border-t border-[#E5E0D6] bg-[#FFFFFF]">
+        <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs text-[#6E6960] sm:flex-row sm:px-6 sm:text-left">
           <p>
-            Seluruh berita, data harga, dan simulasi disediakan untuk tujuan informasi dan edukasi
-            publik. Bukan nasihat keuangan atau ajakan transaksi.
+            Seluruh berita, data harga, dan simulasi disajikan untuk informasi dan edukasi publik.
+            Bukan nasihat keuangan atau ajakan transaksi.
           </p>
-          <p className="font-serif text-xs font-semibold text-[#171614]">
-            RYUWI Market Brief · Disusun oleh Rasya
+          <p className="font-serif text-sm font-bold text-[#141311]">
+            RYUWI Market Brief · Crafted by Rasya
           </p>
         </div>
       </footer>

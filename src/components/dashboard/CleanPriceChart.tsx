@@ -133,8 +133,8 @@ export function CleanPriceChart({
   }, [candles]);
 
   return (
-    <section className="editorial-panel flex flex-col p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171614] pb-3">
+    <section className="editorial-card flex flex-col rounded-2xl p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE5DC] pb-3.5">
         <div>
           <h3 className="font-serif text-lg font-bold text-[#171614]">
             Grafik Pergerakan Harga ({asset.displaySymbol})
@@ -144,16 +144,16 @@ export function CleanPriceChart({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 border border-[#D6CEC0] bg-[#F6F1E7] p-0.5">
+        <div className="flex items-center gap-1 rounded-lg bg-[#F5F3EE] p-1">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf.id}
               type="button"
               onClick={() => onTimeframeChange(tf.id)}
-              className={`px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                 timeframe === tf.id
-                  ? 'bg-[#171614] text-[#FBF8F2]'
-                  : 'text-[#4A463F] hover:text-[#171614]'
+                  ? 'bg-white text-[#141311] shadow-xs'
+                  : 'text-[#6E6960] hover:text-[#141311]'
               }`}
             >
               {tf.label}
@@ -199,7 +199,7 @@ export function CleanPriceChart({
       </div>
 
       {/* Editorial Ink Area Chart */}
-      <div className="relative mt-3 border border-[#D6CEC0] bg-[#F6F1E7]">
+      <div className="relative mt-3 overflow-hidden rounded-xl border border-[#EAE5DC] bg-[#FAF8F4]">
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#F6F1E7]/80">
             <div className="flex items-center gap-2 border border-[#D6CEC0] bg-[#FBF8F2] px-3 py-1.5 text-xs text-[#171614]">

@@ -85,8 +85,8 @@ export function AssetAnalyticsView({
   return (
     <div className="flex flex-col gap-6">
       {/* Instrument Switcher Strip */}
-      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#D6CEC0] pb-3">
-        <span className="shrink-0 pr-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6F695F]">
+      <div className="editorial-card flex items-center gap-1.5 overflow-x-auto rounded-2xl p-2.5">
+        <span className="shrink-0 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6960]">
           Pilih Aset
         </span>
         {assets.map((item) => {
@@ -96,10 +96,10 @@ export function AssetAnalyticsView({
               key={item.symbol}
               type="button"
               onClick={() => onSelectAsset(item.symbol)}
-              className={`shrink-0 border px-2.5 py-1 font-mono text-xs transition ${
+              className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs transition ${
                 active
-                  ? 'border-[#171614] bg-[#171614] font-semibold text-[#FBF8F2]'
-                  : 'border-[#D6CEC0] bg-[#FBF8F2] text-[#3F3B35] hover:border-[#171614]'
+                  ? 'bg-[#141311] font-semibold text-[#FAF8F4] shadow-xs'
+                  : 'bg-[#F5F3EE] text-[#3C3934] hover:bg-[#EAE5DC]'
               }`}
             >
               {item.displaySymbol}
@@ -109,7 +109,7 @@ export function AssetAnalyticsView({
       </div>
 
       {/* Active Asset Masthead */}
-      <section className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#171614] pb-4">
+      <section className="editorial-card flex flex-wrap items-end justify-between gap-4 rounded-2xl p-5 sm:p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="font-serif text-3xl font-bold tracking-tight text-[#171614]">
@@ -154,7 +154,7 @@ export function AssetAnalyticsView({
       </section>
 
       {/* Plain-Indonesian 10-Second Beginner Analysis */}
-      <section className="border-l-4 border-[#8B2635] bg-[#FBF8F2] px-5 py-5 shadow-[inset_0_0_0_1px_#D6CEC0]">
+      <section className="editorial-card rounded-2xl border-l-4 border-l-[#9B1C31] p-5 sm:p-6">
         <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B2635]">
           Ringkasan Analisis 10 Detik (Bahasa Sederhana)
         </p>
@@ -261,7 +261,7 @@ export function AssetAnalyticsView({
           />
         </div>
 
-        <section className="editorial-panel flex flex-col justify-between p-5 xl:col-span-4">
+        <section className="editorial-card flex flex-col justify-between rounded-2xl p-5 xl:col-span-4">
           <div>
             <div className="border-b border-[#171614] pb-2">
               <h3 className="font-serif text-lg font-bold text-[#171614]">
@@ -345,7 +345,7 @@ export function AssetAnalyticsView({
       </div>
 
       {/* Historical Price Dataset Table */}
-      <section className="border-t-2 border-[#171614] pt-5">
+      <section className="editorial-card rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3 pb-3">
           <div>
             <h3 className="font-serif text-xl font-bold text-[#171614]">

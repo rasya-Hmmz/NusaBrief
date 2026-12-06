@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --paper-bg: #f6f1e7;
-  --paper-surface: #fbf8f2;
-  --paper-tint: #ede6d8;
-  --rule: #d6cec0;
-  --rule-strong: #171614;
-  --ink: #171614;
-  --ink-body: #3f3b35;
-  --ink-muted: #6f695f;
-  --claret: #8b2635;
-  --bull: #166534;
-  --bear: #991b1b;
+  --canvas: #f5f3ee;
+  --surface: #ffffff;
+  --surface-warm: #faf8f4;
+  --surface-tint: #eeeae1;
+  --ink-dark: #141311;
+  --ink-panel: #1c1b18;
+  --ink-body: #3c3934;
+  --ink-muted: #6e6960;
+  --border: #e5e0d6;
+  --claret: #9b1c31;
+  --bull: #15803d;
+  --bear: #b91c1c;
 }
 
 @theme inline {
@@ -26,8 +27,8 @@
 
 html,
 body {
-  background-color: var(--paper-bg);
-  color: var(--ink);
+  background-color: var(--canvas);
+  color: var(--ink-dark);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -38,21 +39,44 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+.editorial-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 1px 2px rgba(20, 19, 17, 0.04),
+    0 8px 24px rgba(20, 19, 17, 0.035);
+}
+
 .editorial-panel {
-  background-color: var(--paper-surface);
-  border: 1px solid var(--rule);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(20, 19, 17, 0.04);
 }
 
 .editorial-input {
-  background-color: var(--paper-surface);
-  border: 1px solid var(--rule);
-  color: var(--ink);
-  transition: border-color 150ms ease;
+  background-color: var(--surface);
+  border: 1px solid #d8d2c6;
+  color: var(--ink-dark);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .editorial-input:focus {
   outline: none;
-  border-color: var(--ink);
+  border-color: var(--ink-dark);
+  box-shadow: 0 0 0 3px rgba(20, 19, 17, 0.07);
+}
+
+.editorial-dot-grid {
+  background-image: radial-gradient(rgba(245, 243, 238, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 ::-webkit-scrollbar {
@@ -65,9 +89,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(23, 22, 20, 0.2);
+  background: rgba(20, 19, 17, 0.18);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(23, 22, 20, 0.35);
+  background: rgba(20, 19, 17, 0.34);
 }

@@ -51,24 +51,24 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* Editorial Intro */}
-      <section className="border-l-4 border-[#8B2635] bg-[#FBF8F2] px-5 py-4 shadow-[inset_0_0_0_1px_#D6CEC0]">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B2635]">
+      <section className="editorial-dot-grid rounded-2xl bg-[#161513] p-5 text-[#FAF8F4] shadow-md sm:p-6">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#E5A3AD]">
           Edukasi &amp; Simulasi Pemula
         </p>
-        <h2 className="mt-1 font-serif text-2xl font-bold text-[#171614]">
+        <h2 className="mt-1 font-serif text-2xl font-bold text-[#FAF8F4]">
           Hitung Lot Saham IDX &amp; Simulasi Nabung Rutin
         </h2>
-        <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-[#3F3B35]">
+        <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-[#C9C3B8]">
           Di Bursa Efek Indonesia (IDX), pembelian saham dihitung per{' '}
-          <strong className="text-[#171614]">1 Lot = 100 lembar saham</strong>. Gunakan dua alat di
+          <strong className="text-white">1 Lot = 100 lembar saham</strong>. Gunakan dua alat di
           bawah ini untuk melihat modal beli minimal, simulasi untung/rugi bersih setelah biaya
           sekuritas, serta gambaran menabung saham rutin bulanan.
         </p>
       </section>
 
-      <div className="grid grid-cols-1 gap-8 border-t-2 border-[#171614] pt-6 lg:grid-cols-12 lg:gap-0 lg:divide-x lg:divide-[#D6CEC0]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* 1. Kalkulator Lot & Untung/Rugi IDX */}
-        <section className="flex flex-col justify-between lg:col-span-6 lg:pr-8">
+        <section className="editorial-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-6">
           <div>
             <div className="border-b border-[#171614] pb-2.5">
               <h3 className="font-serif text-xl font-bold text-[#171614]">
@@ -246,7 +246,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
         </section>
 
         {/* 2. Simulasi Nabung Saham Rutin (DCA) */}
-        <section className="flex flex-col justify-between lg:col-span-6 lg:pl-8">
+        <section className="editorial-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-6">
           <div>
             <div className="border-b border-[#171614] pb-2.5">
               <h3 className="font-serif text-xl font-bold text-[#171614]">

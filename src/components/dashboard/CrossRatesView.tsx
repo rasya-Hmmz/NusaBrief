@@ -119,10 +119,10 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
   const matrixCodes: CurrencyCode[] = ['USD', 'IDR', 'EUR', 'GBP', 'JPY', 'AUD'];
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-0 lg:divide-x lg:divide-[#D6CEC0]">
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Konverter Kurs Forex Live */}
-        <section className="flex flex-col justify-between lg:col-span-7 lg:pr-8">
+        <section className="editorial-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-7">
           <div>
             <div className="border-b-2 border-[#171614] pb-2.5">
               <h2 className="font-serif text-2xl font-bold text-[#171614]">
@@ -225,7 +225,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
         </section>
 
         {/* Jadwal Bursa Dunia (WIB) */}
-        <section className="flex flex-col lg:col-span-5 lg:pl-8">
+        <section className="editorial-card flex flex-col rounded-2xl p-5 sm:p-6 lg:col-span-5">
           <div className="border-b-2 border-[#171614] pb-2.5">
             <h2 className="font-serif text-2xl font-bold text-[#171614]">
               Jadwal Bursa Dunia (WIB)
@@ -256,7 +256,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
       </div>
 
       {/* Matriks Cross-Rate Forex */}
-      <section className="border-t-2 border-[#171614] pt-5">
+      <section className="editorial-card rounded-2xl p-5 sm:p-6">
         <div className="pb-3">
           <h3 className="font-serif text-xl font-bold text-[#171614]">
             Matriks Nilai Tukar Antar Mata Uang (Cross-Rate)

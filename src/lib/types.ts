@@ -46,6 +46,7 @@ export interface NewsArticle {
   title: string;
   summary: string;
   url: string;
+  imageUrl?: string;
   source: string;
   category: NewsCategory;
   topic: NewsTopic;

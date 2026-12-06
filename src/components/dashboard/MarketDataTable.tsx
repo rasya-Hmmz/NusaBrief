@@ -92,7 +92,7 @@ export function MarketDataTable({
   }, [assets, filter, favorites, query, sortKey, sortDir]);
 
   return (
-    <section className="border-t-2 border-[#171614] pt-5">
+    <section className="editorial-card rounded-2xl p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3 pb-4">
         <div>
           <h2 className="font-serif text-2xl font-bold text-[#171614]">
@@ -137,7 +137,7 @@ export function MarketDataTable({
       </div>
 
       {/* Editorial Table */}
-      <div className="mt-3 overflow-x-auto border border-[#D6CEC0] bg-[#FBF8F2]">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-[#EAE5DC] bg-white">
         <table className="w-full min-w-[820px] border-collapse text-left">
           <thead className="bg-[#EDE6D8]">
             <tr className="border-b border-[#D6CEC0] font-mono text-[10px] uppercase tracking-wider text-[#4A463F]">
