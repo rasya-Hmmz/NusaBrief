@@ -15,6 +15,7 @@ import { AssetCompareCard } from './AssetCompareCard';
 import { SectorPulseStrip } from './SectorPulseStrip';
 import { CrossRatesView } from './CrossRatesView';
 import { SimulatorView } from './SimulatorView';
+import { NusaBriefLogo } from '@/components/ui/NusaBriefLogo';
 
 interface DashboardClientProps {
   initialAssets: MarketAsset[];
@@ -423,9 +424,7 @@ export function DashboardClient({
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
           {/* Brand */}
           <div className="flex shrink-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#9B1C31] font-serif text-base font-bold text-[#FAF8F4]">
-              N
-            </div>
+            <NusaBriefLogo size={34} className="shadow-sm" />
             <div className="flex items-center gap-2">
               <h1 className="font-serif text-lg font-bold tracking-tight text-[#FAF8F4] sm:text-xl">
                 NusaBrief

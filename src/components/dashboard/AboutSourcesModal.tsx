@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
+import { NusaBriefLogo } from '@/components/ui/NusaBriefLogo';
 
 interface AboutSourcesModalProps {
   open: boolean;
@@ -44,10 +45,8 @@ export function AboutSourcesModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#EAE5DC] pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#9B1C31] font-serif text-lg font-bold text-[#FAF8F4]">
-              N
-            </div>
+          <div className="flex items-center gap-3">
+            <NusaBriefLogo size={38} />
             <div>
               <h2 className="font-serif text-xl font-bold text-[#141311]">
                 Tentang &amp; Sumber Data NusaBrief
