@@ -602,7 +602,7 @@ export function DashboardClient({
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Kembali ke atas"
           title="Kembali ke atas"
-          className="fixed bottom-5 right-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0D6] bg-[#141311] text-[#FAF8F4] shadow-lg transition hover:bg-[#9B1C31]"
+          className="animate-toast-enter fixed bottom-5 right-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0D6] bg-[#141311] text-[#FAF8F4] shadow-lg transition hover:bg-[#9B1C31]"
         >
           <ArrowUp className="h-4 w-4" />
         </button>
@@ -613,7 +613,7 @@ export function DashboardClient({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#141311] px-4 py-2 text-xs font-medium text-[#FAF8F4] shadow-lg"
+          className="animate-toast-enter fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#141311] px-4 py-2 text-xs font-medium text-[#FAF8F4] shadow-lg"
         >
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
           <span className="whitespace-nowrap">{toastMessage}</span>

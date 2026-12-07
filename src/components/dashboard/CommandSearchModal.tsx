@@ -87,14 +87,14 @@ export function CommandSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#141311]/60 px-4 pt-16 backdrop-blur-[2px] sm:pt-24"
+      className="animate-backdrop-enter fixed inset-0 z-50 flex items-start justify-center bg-[#141311]/60 px-4 pt-16 backdrop-blur-[2px] sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Pencarian Cepat NusaBrief"
       onClick={onClose}
     >
       <div
-        className="editorial-card flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-[#FFFFFF] text-[#141311] shadow-2xl"
+        className="animate-modal-enter editorial-card flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-[#FFFFFF] text-[#141311] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Header */}

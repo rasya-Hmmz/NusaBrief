@@ -121,7 +121,7 @@ export function BenchmarkStrip({ assets, onSelectAsset }: BenchmarkStripProps) {
       </div>
 
       {activeHint && BENCHMARK_HINTS[activeHint] && (
-        <div className="border-t border-[#E5E0D6] bg-[#FFFFFF] text-[#141311] shadow-xs">
+        <div className="animate-guide-enter border-t border-[#E5E0D6] bg-[#FFFFFF] text-[#141311] shadow-xs">
           <div className="mx-auto flex max-w-[1320px] items-start justify-between gap-4 px-4 py-3 text-xs sm:px-6">
             <p className="leading-relaxed">
               <span className="font-semibold text-[#9B1C31]">

@@ -44,14 +44,14 @@ export function GlossaryDrawer({ open, onClose }: GlossaryDrawerProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#141311]/55 backdrop-blur-[2px]"
+      className="animate-backdrop-enter fixed inset-0 z-50 flex justify-end bg-[#141311]/55 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Kamus Istilah Pasar"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-lg flex-col bg-[#FFFFFF] text-[#141311] shadow-2xl"
+        className="animate-drawer-enter flex h-full w-full max-w-lg flex-col bg-[#FFFFFF] text-[#141311] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#EAE5DC] px-6 py-4">

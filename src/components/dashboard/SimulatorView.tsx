@@ -363,12 +363,12 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                 <div className="mt-3.5">
                   <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#EDE6D8]">
                     <div
-                      className="h-full bg-[#171614]"
+                      className="h-full bg-[#171614] transition-[width] duration-300 ease-out"
                       style={{ width: `${contributedPct}%` }}
                       title="Total Modal Disetor"
                     />
                     <div
-                      className="h-full bg-[#166534]"
+                      className="h-full bg-[#166534] transition-[width] duration-300 ease-out"
                       style={{ width: `${growthBarPct}%` }}
                       title="Potensi Pertumbuhan"
                     />

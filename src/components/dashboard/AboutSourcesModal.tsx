@@ -33,14 +33,14 @@ export function AboutSourcesModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141311]/60 px-4 backdrop-blur-[2px]"
+      className="animate-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#141311]/60 px-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Tentang & Sumber Data NusaBrief"
       onClick={onClose}
     >
       <div
-        className="editorial-card max-h-[82vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-[#FFFFFF] p-6 text-[#141311] shadow-2xl"
+        className="animate-modal-enter editorial-card max-h-[82vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-[#FFFFFF] p-6 text-[#141311] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#EAE5DC] pb-4">

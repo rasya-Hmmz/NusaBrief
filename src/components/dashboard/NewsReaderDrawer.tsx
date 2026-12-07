@@ -89,14 +89,14 @@ export function NewsReaderDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#141311]/55 backdrop-blur-[2px]"
+      className="animate-backdrop-enter fixed inset-0 z-50 flex justify-end bg-[#141311]/55 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Konteks Pasar & Sumber Resmi"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-xl flex-col bg-[#FFFFFF] text-[#141311] shadow-2xl"
+        className="animate-drawer-enter flex h-full w-full max-w-xl flex-col bg-[#FFFFFF] text-[#141311] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}

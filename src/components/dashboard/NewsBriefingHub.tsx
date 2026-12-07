@@ -175,7 +175,7 @@ export function NewsBriefingHub({
 
       {/* Expandable 3-Step Beginner Guide */}
       {showGuide && (
-        <section className="editorial-card -mt-2 rounded-2xl p-4 sm:p-5">
+        <section className="animate-guide-enter editorial-card -mt-2 rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9B1C31]">
               Panduan 3 Langkah Membaca Data Pasar
@@ -617,7 +617,7 @@ export function NewsBriefingHub({
               return (
                 <article
                   key={article.id}
-                  className="editorial-card group flex flex-col justify-between rounded-xl p-4 transition hover:border-[#141311]/40 sm:p-5"
+                  className="editorial-card group flex flex-col justify-between rounded-xl p-4 hover:-translate-y-0.5 hover:border-[#141311]/40 sm:p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
