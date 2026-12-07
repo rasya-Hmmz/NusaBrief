@@ -35,6 +35,17 @@ body {
   overflow-x: hidden;
 }
 
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid rgba(155, 28, 49, 0.75);
+  outline-offset: 2px;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -81,23 +92,27 @@ body {
 
 /* Warm Charcoal Editorial Night Mode (Zero neon/dark-navy AI-slop) */
 .theme-night {
-  --canvas: #121110;
-  --surface: #1b1a17;
-  --surface-warm: #22211d;
-  --surface-tint: #2a2824;
+  --canvas: #100f0e;
+  --surface: #191815;
+  --surface-warm: #22201c;
+  --surface-tint: #2a2823;
   --ink-dark: #f2efe9;
   --ink-body: #d3cec4;
   --ink-muted: #9a9489;
-  --border: #2e2c27;
-  background-color: #121110 !important;
+  --border: #2c2a25;
+  background-color: #100f0e !important;
   color: #f2efe9 !important;
+}
+
+.theme-night .editorial-dot-grid {
+  background-image: none !important;
 }
 
 .theme-night .editorial-card,
 .theme-night .editorial-panel {
-  background-color: #1b1a17 !important;
-  border-color: #2e2c27 !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  background-color: #191815 !important;
+  border-color: #2c2a25 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
 }
 
 .theme-night .editorial-input {
@@ -205,6 +220,11 @@ body {
 .theme-night .divide-\[\#D6CEC0\] > :not([hidden]) ~ :not([hidden]),
 .theme-night .divide-\[\#EFECE4\] > :not([hidden]) ~ :not([hidden]) {
   border-color: #2e2c27 !important;
+}
+
+.theme-night [data-preserve-light="true"] {
+  background-color: #f4f1ea !important;
+  color: #141311 !important;
 }
 
 @keyframes viewEnter {

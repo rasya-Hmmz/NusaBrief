@@ -128,12 +128,16 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                   className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                 />
                 <div className="flex flex-wrap gap-1 pt-0.5">
-                  {[1, 5, 10, 25].map((preset) => (
+                  {[1, 2, 5, 10, 25].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setLots(preset)}
-                      className="rounded-md border border-[#E5E0D6] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] text-[#4E4A44] hover:border-[#141311] hover:text-[#141311]"
+                      className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium transition ${
+                        lots === preset
+                          ? 'border-[#141311] bg-[#141311] text-[#FAF8F4]'
+                          : 'border-[#D8D2C6] bg-white text-[#3C3934] hover:border-[#141311]'
+                      }`}
                     >
                       {preset} Lot
                     </button>
@@ -171,10 +175,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     key={pct}
                     type="button"
                     onClick={() => setScenarioPct(pct)}
-                    className={`border px-2 py-0.5 font-mono text-[10px] transition ${
+                    className={`rounded-md border px-2.5 py-0.5 font-mono text-[10px] font-medium transition ${
                       scenarioPct === pct
-                        ? 'border-[#171614] bg-[#171614] text-[#FBF8F2]'
-                        : 'border-[#D6CEC0] bg-[#F6F1E7] text-[#4A463F] hover:border-[#171614]'
+                        ? 'border-[#141311] bg-[#141311] text-[#FAF8F4]'
+                        : 'border-[#D8D2C6] bg-white text-[#3C3934] hover:border-[#141311]'
                     }`}
                   >
                     {pct > 0 ? `+${pct}%` : `${pct}%`}
@@ -271,8 +275,11 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     onChange={(e) => setMonthlyAmount(Math.max(0, Number(e.target.value) || 0))}
                     className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                   />
+                  <span className="font-mono text-[10px] font-semibold text-[#6E6960] tabular-nums">
+                    Setoran aktif: {formatRupiah(monthlyAmount)} / bulan
+                  </span>
                 </label>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {[
                     { label: 'Rp 300rb', val: 300_000 },
                     { label: 'Rp 500rb', val: 500_000 },
@@ -283,10 +290,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                       key={p.label}
                       type="button"
                       onClick={() => setMonthlyAmount(p.val)}
-                      className={`rounded-lg border px-2.5 py-0.5 font-mono text-[10px] transition ${
+                      className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] font-medium transition ${
                         monthlyAmount === p.val
                           ? 'border-[#141311] bg-[#141311] text-[#FAF8F4]'
-                          : 'border-[#E5E0D6] bg-[#FAF8F4] text-[#4E4A44] hover:border-[#141311]'
+                          : 'border-[#D8D2C6] bg-white text-[#3C3934] hover:border-[#141311]'
                       }`}
                     >
                       {p.label}
@@ -341,15 +348,20 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
 
               {/* Projection Result */}
               <div className="rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-4">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6F695F]">
-                  Estimasi Nilai Setelah {years} Tahun ({dcaResult.months}x setor)
-                </p>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6F695F]">
+                    Estimasi Nilai Setelah {years} Tahun ({dcaResult.months}x setor)
+                  </p>
+                  <span className="font-mono text-xs font-bold text-[#166534] tabular-nums">
+                    +{dcaResult.growthPercent}% ROI
+                  </span>
+                </div>
                 <p className="mt-1 font-mono text-2xl font-bold text-[#171614] tabular-nums sm:text-3xl">
                   {formatRupiah(dcaResult.projectedValue)}
                 </p>
 
                 <div className="mt-3.5">
-                  <div className="flex h-2.5 w-full overflow-hidden bg-[#EDE6D8]">
+                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#EDE6D8]">
                     <div
                       className="h-full bg-[#171614]"
                       style={{ width: `${contributedPct}%` }}
@@ -364,7 +376,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                   <div className="mt-3 grid grid-cols-2 gap-3 font-mono text-xs tabular-nums">
                     <div>
                       <span className="inline-flex items-center gap-1.5 font-sans text-[11px] text-[#6F695F]">
-                        <span className="h-2 w-2 bg-[#171614]" />
+                        <span className="h-2 w-2 rounded-xs bg-[#171614]" />
                         Total Disetor ({contributedPct}%)
                       </span>
                       <p className="mt-0.5 font-bold text-[#171614]">
@@ -373,8 +385,8 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     </div>
                     <div>
                       <span className="inline-flex items-center gap-1.5 font-sans text-[11px] text-[#6F695F]">
-                        <span className="h-2 w-2 bg-[#166534]" />
-                        Potensi Tumbuh (+{dcaResult.growthPercent}%)
+                        <span className="h-2 w-2 rounded-xs bg-[#166534]" />
+                        Hasil Tumbuh ({growthBarPct}%)
                       </span>
                       <p className="mt-0.5 font-bold text-[#166534]">
                         +{formatRupiah(dcaResult.estimatedGrowth)}

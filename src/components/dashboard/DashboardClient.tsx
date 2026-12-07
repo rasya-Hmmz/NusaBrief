@@ -264,7 +264,7 @@ export function DashboardClient({
 
   return (
     <div
-      className={`flex min-h-screen flex-col bg-[#F5F3EE] text-[#141311] transition-colors duration-200 ${
+      className={`flex min-h-screen w-full flex-col overflow-x-clip bg-[#F5F3EE] text-[#141311] transition-colors duration-200 ${
         nightMode ? 'theme-night' : ''
       }`}
     >
@@ -280,9 +280,12 @@ export function DashboardClient({
               <h1 className="font-serif text-lg font-bold tracking-tight text-[#FAF8F4] sm:text-xl">
                 NusaBrief
               </h1>
-              <span className="hidden items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[#D8D3C8] lg:inline-flex">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[#D8D3C8]">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                {assets.filter((a) => a.isLive).length}/{assets.length} LIVE
+                <span className="hidden lg:inline">
+                  {assets.filter((a) => a.isLive).length}/{assets.length}{' '}
+                </span>
+                LIVE
               </span>
             </div>
           </div>
@@ -350,9 +353,9 @@ export function DashboardClient({
               onClick={() => void refreshAll(true)}
               disabled={refreshing}
               aria-label="Perbarui data dan berita"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-semibold text-[#141311] transition hover:bg-[#EAE5DC] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-[#FAF8F4] transition hover:bg-white/[0.16] disabled:opacity-60"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#9B1C31]' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#E5A3AD]' : ''}`} />
               <span className="hidden sm:inline">Perbarui</span>
             </button>
           </div>

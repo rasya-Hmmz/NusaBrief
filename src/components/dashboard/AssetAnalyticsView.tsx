@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
-import { ArrowUpRight, Download, Newspaper, Star } from 'lucide-react';
+import { useMemo, useRef } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Download, Newspaper, Star } from 'lucide-react';
 import type { Candle, MarketAsset, NewsArticle, Timeframe } from '@/lib/types';
 import {
   computeTechnicalSummary,
@@ -30,7 +30,15 @@ interface AssetAnalyticsViewProps {
   onOpenArticle: (article: NewsArticle) => void;
 }
 
-function formatWibDateTime(unixMs: number): string {
+function formatWibDateTime(unixMs: number, dateOnly = false): string {
+  if (dateOnly) {
+    return new Date(unixMs).toLocaleDateString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
   return new Date(unixMs).toLocaleString('en-GB', {
     timeZone: 'Asia/Jakarta',
     day: '2-digit',
@@ -55,6 +63,11 @@ export function AssetAnalyticsView({
   onToggleFavorite,
   onOpenArticle,
 }: AssetAnalyticsViewProps) {
+  const chipScrollRef = useRef<HTMLDivElement | null>(null);
+  const scrollChips = (dir: -1 | 1) => {
+    chipScrollRef.current?.scrollBy({ left: dir * 280, behavior: 'smooth' });
+  };
+
   const stats = useMemo(() => computeTechnicalSummary(candles), [candles]);
   const insight = useMemo(
     () => buildBeginnerAssetInsight(activeAsset, candles, stats),
@@ -127,27 +140,48 @@ export function AssetAnalyticsView({
   return (
     <div className="flex flex-col gap-6">
       {/* Instrument Switcher Strip */}
-      <div className="editorial-card flex items-center gap-1.5 overflow-x-auto rounded-2xl p-2.5">
-        <span className="shrink-0 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6960]">
+      <div className="editorial-card flex items-center gap-2 rounded-2xl p-2">
+        <span className="shrink-0 pl-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6960]">
           Pilih Aset
         </span>
-        {assets.map((item) => {
-          const active = item.symbol === activeAsset.symbol;
-          return (
-            <button
-              key={item.symbol}
-              type="button"
-              onClick={() => onSelectAsset(item.symbol)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs transition ${
-                active
-                  ? 'bg-[#141311] font-semibold text-[#FAF8F4] shadow-xs'
-                  : 'bg-[#F5F3EE] text-[#3C3934] hover:bg-[#EAE5DC]'
-              }`}
-            >
-              {item.displaySymbol}
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          onClick={() => scrollChips(-1)}
+          aria-label="Geser daftar aset ke kiri"
+          className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5E0D6] bg-[#FAF8F4] text-[#4E4A44] transition hover:border-[#141311] hover:text-[#141311] sm:inline-flex"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+        <div
+          ref={chipScrollRef}
+          className="flex flex-1 items-center gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {assets.map((item) => {
+            const active = item.symbol === activeAsset.symbol;
+            return (
+              <button
+                key={item.symbol}
+                type="button"
+                onClick={() => onSelectAsset(item.symbol)}
+                className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs transition ${
+                  active
+                    ? 'bg-[#141311] font-semibold text-[#FAF8F4] shadow-xs'
+                    : 'bg-[#F5F3EE] text-[#3C3934] hover:bg-[#EAE5DC]'
+                }`}
+              >
+                {item.displaySymbol}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => scrollChips(1)}
+          aria-label="Geser daftar aset ke kanan"
+          className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5E0D6] bg-[#FAF8F4] text-[#4E4A44] transition hover:border-[#141311] hover:text-[#141311] sm:inline-flex"
+        >
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       {/* Active Asset Masthead */}
@@ -199,68 +233,63 @@ export function AssetAnalyticsView({
       </section>
 
       {/* Plain-Indonesian 10-Second Beginner Analysis */}
-      <section className="editorial-card rounded-2xl border-l-4 border-l-[#9B1C31] p-5 sm:p-6">
+      <section className="editorial-card relative overflow-hidden rounded-2xl p-5 pl-6 sm:p-6 sm:pl-7">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-[#9B1C31]" />
         <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B2635]">
           Ringkasan Analisis 10 Detik (Bahasa Sederhana)
         </p>
-        <p className="mt-2 font-serif text-lg font-bold leading-snug text-[#171614]">
+        <p className="text-balance mt-2 font-serif text-lg font-bold leading-snug text-[#171614]">
           {insight.headline}
         </p>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#D6CEC0] pt-4 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-[#D6CEC0]">
+        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#EAE5DC] pt-4 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-[#EAE5DC]">
           <div className="xl:pr-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
-                Arah Tren
-              </span>
-              <span
-                className={`font-mono text-[11px] font-bold ${
-                  insight.trend.tone === 'bull'
-                    ? 'text-[#166534]'
-                    : insight.trend.tone === 'bear'
-                      ? 'text-[#991B1B]'
-                      : 'text-[#6F695F]'
-                }`}
-              >
-                {insight.trend.label}
-              </span>
-            </div>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
+              Arah Tren
+            </p>
+            <p
+              className={`mt-1 font-mono text-xs font-bold ${
+                insight.trend.tone === 'bull'
+                  ? 'text-[#166534]'
+                  : insight.trend.tone === 'bear'
+                    ? 'text-[#991B1B]'
+                    : 'text-[#141311]'
+              }`}
+            >
+              {insight.trend.label}
+            </p>
             <p className="mt-1.5 text-xs leading-relaxed text-[#3F3B35]">
               {insight.trend.explanation}
             </p>
           </div>
 
           <div className="xl:px-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
-                Momentum
-              </span>
-              <span
-                className={`font-mono text-[11px] font-bold ${
-                  insight.momentum.tone === 'bull'
-                    ? 'text-[#166534]'
-                    : insight.momentum.tone === 'bear'
-                      ? 'text-[#991B1B]'
-                      : 'text-[#6F695F]'
-                }`}
-              >
-                {insight.momentum.label}
-              </span>
-            </div>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
+              Momentum
+            </p>
+            <p
+              className={`mt-1 font-mono text-xs font-bold ${
+                insight.momentum.tone === 'bull'
+                  ? 'text-[#166534]'
+                  : insight.momentum.tone === 'bear'
+                    ? 'text-[#991B1B]'
+                    : 'text-[#141311]'
+              }`}
+            >
+              {insight.momentum.label}
+            </p>
             <p className="mt-1.5 text-xs leading-relaxed text-[#3F3B35]">
               {insight.momentum.explanation}
             </p>
           </div>
 
           <div className="xl:px-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
-                Guncangan
-              </span>
-              <span className="font-mono text-[11px] font-bold text-[#8B2635]">
-                {insight.volatility.label}
-              </span>
-            </div>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
+              Guncangan
+            </p>
+            <p className="mt-1 font-mono text-xs font-bold text-[#8B2635]">
+              {insight.volatility.label}
+            </p>
             <p className="mt-1.5 text-xs leading-relaxed text-[#3F3B35]">
               {insight.volatility.explanation}
             </p>
@@ -268,16 +297,16 @@ export function AssetAnalyticsView({
 
           <div className="xl:pl-4">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[#6F695F]">
                 Posisi Harian
-              </span>
-              <span className="font-mono text-[11px] font-bold text-[#171614]">
+              </p>
+              <span className="font-mono text-xs font-bold text-[#171614] tabular-nums">
                 {insight.pricePosition.pct}%
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-full bg-[#EDE6D8]">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EDE6D8]">
               <div
-                className="h-full bg-[#171614]"
+                className="h-full rounded-full bg-[#3C3934]"
                 style={{ width: `${insight.pricePosition.pct}%` }}
               />
             </div>
@@ -288,7 +317,7 @@ export function AssetAnalyticsView({
           </div>
         </div>
 
-        <p className="mt-4 border-t border-[#D6CEC0] pt-3 text-xs leading-relaxed text-[#4A463F]">
+        <p className="mt-4 border-t border-[#EAE5DC] pt-3 text-xs leading-relaxed text-[#4A463F]">
           <strong className="text-[#171614]">Catatan Pemula:</strong> {insight.beginnerTip}
         </p>
       </section>
@@ -380,7 +409,7 @@ export function AssetAnalyticsView({
           </div>
 
           {stats && (
-            <div className="mt-4 bg-[#EDE6D8]/70 p-3.5">
+            <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3.5">
               <p className="text-xs font-bold text-[#171614]">
                 Batas Harga Harian (Support &amp; Resistance)
               </p>
@@ -515,18 +544,20 @@ export function AssetAnalyticsView({
           <button
             type="button"
             onClick={handleExportOhlcv}
-            className="inline-flex items-center gap-1.5 border border-[#171614] bg-[#FBF8F2] px-3 py-1.5 text-xs font-semibold text-[#171614] transition hover:bg-[#171614] hover:text-[#FBF8F2]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#141311] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#141311] transition hover:bg-[#141311] hover:text-[#FAF8F4]"
           >
             <Download className="h-3.5 w-3.5" />
             Unduh Riwayat CSV
           </button>
         </div>
 
-        <div className="max-h-[340px] overflow-auto border border-[#D6CEC0] bg-[#FBF8F2]">
+        <div className="max-h-[348px] overflow-auto rounded-xl border border-[#EAE5DC] bg-white">
           <table className="w-full min-w-[680px] border-collapse text-left">
             <thead className="sticky top-0 bg-[#EDE6D8]">
               <tr className="border-b border-[#D6CEC0] font-mono text-[10px] uppercase tracking-wider text-[#4A463F]">
-                <th className="py-2.5 pl-3 pr-3">Waktu (WIB)</th>
+                <th className="py-2.5 pl-3 pr-3">
+                  {timeframe === '1d' ? 'Tanggal' : 'Waktu (WIB)'}
+                </th>
                 <th className="px-3 py-2.5 text-right">Pembukaan</th>
                 <th className="px-3 py-2.5 text-right">Tertinggi</th>
                 <th className="px-3 py-2.5 text-right">Terendah</th>
@@ -535,13 +566,15 @@ export function AssetAnalyticsView({
                 <th className="py-2.5 pl-3 pr-3 text-right">Volume</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D6CEC0] font-mono text-xs tabular-nums">
+            <tbody className="divide-y divide-[#EAE5DC] font-mono text-xs tabular-nums">
               {recentCandles.map((c, idx) => {
                 const barChange = c.open > 0 ? ((c.close - c.open) / c.open) * 100 : 0;
                 const isUp = barChange >= 0;
                 return (
-                  <tr key={`${c.time}-${idx}`} className="hover:bg-[#EDE6D8]/50">
-                    <td className="py-2 pl-3 pr-3 text-[#4A463F]">{formatWibDateTime(c.time)}</td>
+                  <tr key={`${c.time}-${idx}`} className="hover:bg-[#FAF8F4]">
+                    <td className="py-2.5 pl-3 pr-3 text-[#4A463F]">
+                      {formatWibDateTime(c.time, timeframe === '1d')}
+                    </td>
                     <td className="px-3 py-2 text-right text-[#4A463F]">
                       {formatAssetPrice(c.open, activeAsset.category, activeAsset.quoteCurrency)}
                     </td>

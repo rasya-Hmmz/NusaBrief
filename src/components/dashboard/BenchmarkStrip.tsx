@@ -41,8 +41,8 @@ export function BenchmarkStrip({ assets, onSelectAsset }: BenchmarkStripProps) {
 
   return (
     <section aria-label="Indikator Acuan Pasar" className="bg-[#1F1E1B] text-[#F5F3EE]">
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-        <div className="grid grid-cols-2 divide-y divide-white/10 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+      <div className="mx-auto max-w-[1320px] sm:px-6">
+        <div className="flex snap-x snap-mandatory divide-x divide-white/10 overflow-x-auto lg:grid lg:grid-cols-6 lg:overflow-visible">
           {items.map((item) => {
             const isUp = item.changePercent >= 0;
             const hint = BENCHMARK_HINTS[item.symbol];
@@ -52,7 +52,7 @@ export function BenchmarkStrip({ assets, onSelectAsset }: BenchmarkStripProps) {
             return (
               <div
                 key={item.symbol}
-                className="group flex flex-col justify-between px-3 py-2.5 transition hover:bg-white/[0.04]"
+                className="group flex min-w-[152px] shrink-0 snap-start flex-col justify-between px-3.5 py-2.5 transition hover:bg-white/[0.04] lg:min-w-0 lg:px-3"
               >
                 <div className="flex items-center justify-between gap-1">
                   <button

@@ -188,7 +188,7 @@ export function AssetCompareCard({ assets, onInspectAsset }: AssetCompareCardPro
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E0D6]">
                   <div
-                    className={`h-full rounded-full ${range >= 50 ? 'bg-[#15803D]' : 'bg-[#B91C1C]'}`}
+                    className="h-full rounded-full bg-[#3C3934]"
                     style={{ width: `${range}%` }}
                   />
                 </div>
@@ -219,7 +219,8 @@ export function AssetCompareCard({ assets, onInspectAsset }: AssetCompareCardPro
       </div>
 
       {/* Plain-Indonesian Comparison Takeaway */}
-      <div className="mt-4 rounded-xl border-l-4 border-[#9B1C31] bg-[#FAF8F4] px-4 py-3 text-xs leading-relaxed text-[#3C3934] ring-1 ring-[#EAE5DC]">
+      <div className="relative mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] py-3 pl-5 pr-4 text-xs leading-relaxed text-[#3C3934]">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-[#9B1C31]" />
         <strong className="text-[#141311]">Ringkasan Perbandingan: </strong>
         {stronger ? (
           <>

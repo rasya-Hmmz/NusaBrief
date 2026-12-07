@@ -127,7 +127,10 @@ export function NewsBriefingHub({
     () => (featured ? explainNewsImpact(featured) : null),
     [featured]
   );
-  const wireArticles = featured ? filteredArticles.slice(1) : [];
+  const leadSubStories = featured && filteredArticles.length >= 4 ? filteredArticles.slice(1, 3) : [];
+  const wireArticles = featured
+    ? filteredArticles.slice(1 + leadSubStories.length)
+    : [];
 
   const handleSymbolClick = (displaySym: string) => {
     const matched = assetByDisplay.get(displaySym.toUpperCase());
@@ -215,7 +218,7 @@ export function NewsBriefingHub({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Data-First Lead Spotlight (Zero third-party images) */}
         <article className="editorial-card flex flex-col justify-between overflow-hidden rounded-2xl lg:col-span-8">
-          <div className="h-1.5 w-full bg-[#9B1C31]" />
+          <div className="h-[3px] w-full bg-[#9B1C31]" />
 
           {featured && featuredImpact ? (
             <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
@@ -275,7 +278,8 @@ export function NewsBriefingHub({
                 </button>
 
                 {/* NusaBrief's Own Plain-Indonesian Context (No republished third-party paragraphs) */}
-                <div className="mt-5 rounded-xl border-l-4 border-[#9B1C31] bg-[#FAF8F4] px-4 py-3.5 ring-1 ring-[#EAE5DC]">
+                <div className="relative mt-5 overflow-hidden rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] py-3.5 pl-5 pr-4">
+                  <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-[#9B1C31]" />
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#9B1C31]">
                     Konteks Pasar NusaBrief (Bahasa Sederhana)
                   </p>
@@ -325,9 +329,36 @@ export function NewsBriefingHub({
                     })}
                   </div>
                 )}
+                {/* Secondary Front-Page Wire (eliminates dead whitespace, balances sidebar) */}
+                {leadSubStories.length > 0 && (
+                  <div className="mt-5 border-t border-[#EFECE4] pt-4">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6960]">
+                      Sorotan Cepat Lainnya
+                    </p>
+                    <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {leadSubStories.map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => onOpenArticle(sub)}
+                          className="group flex flex-col justify-between rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3 text-left transition hover:border-[#141311]/35 hover:bg-white"
+                        >
+                          <p className="text-pretty font-serif text-sm font-bold leading-snug text-[#141311] transition group-hover:text-[#9B1C31]">
+                            {sub.title}
+                          </p>
+                          <p className="mt-2 font-mono text-[10px] text-[#6E6960]">
+                            <span className="font-semibold text-[#3C3934]">{sub.source}</span>
+                            <span className="mx-1.5">·</span>
+                            {formatRelativeWib(sub.publishedAt)}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE5DC] pt-4 text-xs">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE5DC] pt-4 text-xs">
                 <div className="text-[#6E6960]">
                   <span>Sumber: </span>
                   <span className="font-semibold text-[#141311]">{featured.source}</span>
@@ -375,6 +406,7 @@ export function NewsBriefingHub({
           <div className="grid grid-cols-2 border-b border-white/10 bg-[#1F1E1B] p-1.5">
             <button
               type="button"
+              data-preserve-light={sidebarTab === 'briefing' ? 'true' : undefined}
               onClick={() => setSidebarTab('briefing')}
               className={`rounded-lg py-2 text-xs font-semibold transition ${
                 sidebarTab === 'briefing'
@@ -386,6 +418,7 @@ export function NewsBriefingHub({
             </button>
             <button
               type="button"
+              data-preserve-light={sidebarTab === 'calendar' ? 'true' : undefined}
               onClick={() => setSidebarTab('calendar')}
               className={`rounded-lg py-2 text-xs font-semibold transition ${
                 sidebarTab === 'calendar'
@@ -532,27 +565,32 @@ export function NewsBriefingHub({
               })}
             </div>
 
-            <div className="flex items-center gap-1 rounded-lg bg-[#EAE5DC] p-0.5 text-[11px]">
-              {(
-                [
-                  { id: 'id', label: 'Indonesia' },
-                  { id: 'en', label: 'Global (EN)' },
-                  { id: 'all', label: 'Semua' },
-                ] as Array<{ id: LanguageFilter; label: string }>
-              ).map((lang) => (
-                <button
-                  key={lang.id}
-                  type="button"
-                  onClick={() => setLanguage(lang.id)}
-                  className={`rounded-md px-2.5 py-1 font-semibold transition ${
-                    language === lang.id
-                      ? 'bg-white text-[#141311] shadow-xs'
-                      : 'text-[#5C574F] hover:text-[#141311]'
-                  }`}
-                >
-                  {lang.label}
-                </button>
-              ))}
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6960]">
+                Bahasa
+              </span>
+              <div className="flex items-center gap-1 rounded-lg bg-[#EAE5DC] p-0.5 text-[11px]">
+                {(
+                  [
+                    { id: 'id', label: 'ID' },
+                    { id: 'en', label: 'EN' },
+                    { id: 'all', label: 'Semua' },
+                  ] as Array<{ id: LanguageFilter; label: string }>
+                ).map((lang) => (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    onClick={() => setLanguage(lang.id)}
+                    className={`rounded-md px-2.5 py-1 font-semibold transition ${
+                      language === lang.id
+                        ? 'bg-white text-[#141311] shadow-xs'
+                        : 'text-[#5C574F] hover:text-[#141311]'
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

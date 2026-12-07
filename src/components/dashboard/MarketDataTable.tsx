@@ -17,12 +17,15 @@ interface MarketDataTableProps {
 type TableFilter = 'all' | AssetCategory | 'gainers' | 'losers' | 'starred';
 type SortKey = 'displaySymbol' | 'price' | 'changePercent' | 'volume24h' | 'rangePct';
 
-const FILTERS: Array<{ id: TableFilter; label: string }> = [
+const CATEGORY_FILTERS: Array<{ id: TableFilter; label: string }> = [
   { id: 'all', label: 'Semua Instrumen' },
   { id: 'macro', label: 'Indeks & Emas' },
-  { id: 'idx', label: 'Saham Indonesia (IDX)' },
+  { id: 'idx', label: 'Saham IDX' },
   { id: 'global', label: 'Saham Global' },
   { id: 'forex', label: 'Forex' },
+];
+
+const QUICK_FILTERS: Array<{ id: TableFilter; label: string }> = [
   { id: 'gainers', label: 'Menguat' },
   { id: 'losers', label: 'Melemah' },
   { id: 'starred', label: '★ Favorit' },
@@ -172,25 +175,44 @@ export function MarketDataTable({
         </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-4 border-b border-[#D6CEC0] pb-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => setFilter(f.id)}
-            className={`border-b-2 pb-1 text-xs font-semibold transition ${
-              filter === f.id
-                ? 'border-[#8B2635] text-[#8B2635]'
-                : 'border-transparent text-[#4A463F] hover:text-[#171614]'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-        <span className="ml-auto font-mono text-[11px] text-[#6F695F]">
-          {rows.length} ditampilkan
-        </span>
+      {/* Filter Bar — Category Tabs separated from Quick Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E0D6] pb-3">
+        <div className="flex flex-wrap items-center gap-4">
+          {CATEGORY_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              className={`border-b-2 pb-1 text-xs font-semibold transition ${
+                filter === f.id
+                  ? 'border-[#9B1C31] text-[#9B1C31]'
+                  : 'border-transparent text-[#4A463F] hover:text-[#171614]'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {QUICK_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(filter === f.id ? 'all' : f.id)}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                filter === f.id
+                  ? 'bg-[#141311] text-[#FAF8F4]'
+                  : 'bg-[#F5F3EE] text-[#4E4A44] hover:bg-[#EAE5DC] hover:text-[#141311]'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+          <span className="ml-2 font-mono text-[11px] text-[#6F695F]">
+            {rows.length} ditampilkan
+          </span>
+        </div>
       </div>
 
       {/* Editorial Table */}
@@ -202,7 +224,7 @@ export function MarketDataTable({
                 <button
                   type="button"
                   onClick={() => toggleSort('displaySymbol')}
-                  className="inline-flex items-center gap-1 hover:text-[#171614]"
+                  className="inline-flex items-center gap-1 uppercase hover:text-[#171614]"
                 >
                   Instrumen
                   <ArrowUpDown className="h-3 w-3" />
@@ -212,7 +234,7 @@ export function MarketDataTable({
                 <button
                   type="button"
                   onClick={() => toggleSort('price')}
-                  className="inline-flex items-center gap-1 hover:text-[#171614]"
+                  className="inline-flex items-center gap-1 uppercase hover:text-[#171614]"
                 >
                   Harga Terkini
                   <ArrowUpDown className="h-3 w-3" />
@@ -222,7 +244,7 @@ export function MarketDataTable({
                 <button
                   type="button"
                   onClick={() => toggleSort('changePercent')}
-                  className="inline-flex items-center gap-1 hover:text-[#171614]"
+                  className="inline-flex items-center gap-1 uppercase hover:text-[#171614]"
                 >
                   Perubahan 24J
                   <ArrowUpDown className="h-3 w-3" />
@@ -233,7 +255,7 @@ export function MarketDataTable({
                 <button
                   type="button"
                   onClick={() => toggleSort('rangePct')}
-                  className="inline-flex items-center gap-1 hover:text-[#171614]"
+                  className="inline-flex items-center gap-1 uppercase hover:text-[#171614]"
                 >
                   Posisi Harian
                   <ArrowUpDown className="h-3 w-3" />
@@ -243,7 +265,7 @@ export function MarketDataTable({
                 <button
                   type="button"
                   onClick={() => toggleSort('volume24h')}
-                  className="inline-flex items-center gap-1 hover:text-[#171614]"
+                  className="inline-flex items-center gap-1 uppercase hover:text-[#171614]"
                 >
                   Volume 24J
                   <ArrowUpDown className="h-3 w-3" />
@@ -318,9 +340,9 @@ export function MarketDataTable({
 
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-20 bg-[#E2DACB]">
+                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#E5E0D6]">
                         <div
-                          className={`h-full ${item.rangePct >= 50 ? 'bg-[#166534]' : 'bg-[#991B1B]'}`}
+                          className="h-full rounded-full bg-[#3C3934]"
                           style={{ width: `${item.rangePct}%` }}
                         />
                       </div>

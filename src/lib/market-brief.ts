@@ -441,8 +441,8 @@ export function buildBeginnerAssetInsight(
   const beginnerTip =
     asset.category === 'forex'
       ? 'Tips pemula: Di pasar Forex, perubahan 0.5%–1% dalam sehari sudah tergolong besar. Selalu cek berita Bank Sentral (BI / The Fed) sebelum mengambil kesimpulan.'
-      : asset.category === 'idx'
-        ? 'Tips pemula: Jangan hanya melihat naik-turun 1 hari. Gabungkan tren grafik di sini dengan berita emiten dan arah IHSG di tab Berita & Briefing.'
+      : asset.category === 'idx' || asset.symbol === 'IHSG'
+        ? 'Tips pemula: Jangan hanya melihat naik-turun 1 hari. Gabungkan tren grafik di sini dengan berita emiten, aliran dana asing, dan arah IHSG di tab Berita & Briefing.'
         : 'Tips pemula: Aset global sangat sensitif terhadap rilis inflasi AS (CPI) dan laporan laba perusahaan. Gunakan grafik ini sebagai konteks arah, bukan sinyal beli/jual instan.';
 
   return {

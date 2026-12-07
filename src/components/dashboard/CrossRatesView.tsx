@@ -22,8 +22,14 @@ const CURRENCIES: Array<{ code: CurrencyCode; label: string }> = [
 
 function formatRateValue(value: number, target: CurrencyCode): string {
   if (!Number.isFinite(value)) return '—';
-  if (target === 'IDR' || target === 'JPY') {
+  if (target === 'IDR') {
     return value >= 100 ? Math.round(value).toLocaleString('en-US') : value.toFixed(2);
+  }
+  if (target === 'JPY') {
+    return value >= 10 ? value.toFixed(2) : value.toFixed(4);
+  }
+  if (value > 0 && value < 0.001) {
+    return value.toFixed(6);
   }
   return value >= 100
     ? value.toLocaleString('en-US', { maximumFractionDigits: 2 })
@@ -113,6 +119,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
 
   const convertedValue = convert(Number(amount), fromCode, toCode);
   const unitRate = convert(1, fromCode, toCode);
+  const inverseRate = convert(1, toCode, fromCode);
 
   const handleSwap = () => {
     setFromCode(toCode);
@@ -190,17 +197,34 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
               </label>
             </div>
 
-            <div className="mt-5 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-5">
-              <p className="font-mono text-xs text-[#6E6960] tabular-nums">
-                {Number(amount || 0).toLocaleString('en-US')} {fromCode} =
-              </p>
-              <p className="mt-1 font-mono text-3xl font-bold text-[#141311] tabular-nums">
-                {formatRateValue(convertedValue, toCode)}{' '}
-                <span className="text-lg font-semibold text-[#9B1C31]">{toCode}</span>
-              </p>
-              <p className="mt-2 font-mono text-[11px] text-[#6E6960] tabular-nums">
-                1 {fromCode} = {formatRateValue(unitRate, toCode)} {toCode}
-              </p>
+            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-5 sm:flex-row sm:items-center">
+              <div>
+                <p className="font-mono text-xs text-[#6E6960] tabular-nums">
+                  {Number(amount || 0).toLocaleString('en-US')} {fromCode} =
+                </p>
+                <p className="mt-1 font-mono text-3xl font-bold text-[#141311] tabular-nums">
+                  {formatRateValue(convertedValue, toCode)}{' '}
+                  <span className="text-lg font-semibold text-[#9B1C31]">{toCode}</span>
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1 border-t border-[#EAE5DC] pt-3 font-mono text-[11px] text-[#6E6960] tabular-nums sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 sm:text-right">
+                <p>
+                  <span className="font-sans text-[#8C857B]">Kurs satuan: </span>
+                  <strong className="text-[#141311]">
+                    1 {fromCode} = {formatRateValue(unitRate, toCode)} {toCode}
+                  </strong>
+                </p>
+                <p>
+                  <span className="font-sans text-[#8C857B]">Kurs balik: </span>
+                  <strong className="text-[#3C3934]">
+                    1 {toCode} = {formatRateValue(inverseRate, fromCode)} {fromCode}
+                  </strong>
+                </p>
+                <p className="font-sans text-[10px] text-[#8C857B]">
+                  Acuan live · Yahoo Finance FX &amp; Open ER
+                </p>
+              </div>
             </div>
           </div>
 
