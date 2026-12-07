@@ -96,6 +96,19 @@ export function AboutSourcesModal({ open, onClose }: AboutSourcesModalProps) {
             </p>
           </div>
 
+          <div>
+            <h3 className="font-serif text-sm font-bold text-[#141311]">
+              4. Kebijakan Hak Cipta &amp; Aset Pihak Ketiga
+            </h3>
+            <p className="mt-1">
+              NusaBrief <strong>tidak memuat (hotlink) gambar/foto milik media lain</strong> dan{' '}
+              <strong>tidak menyalin atau menerbitkan ulang isi artikel</strong>. Kami hanya
+              mengindeks judul resmi, waktu rilis, serta kategori informasi publik dan mengarahkan
+              pembaca langsung ke situs resmi masing-masing penerbit. Seluruh hak cipta berita
+              sepenuhnya milik penerbit aslinya.
+            </p>
+          </div>
+
           <div className="flex items-start gap-2.5 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3.5">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" />
             <p className="text-[11px] text-[#4E4A44]">

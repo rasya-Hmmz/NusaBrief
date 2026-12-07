@@ -477,10 +477,6 @@ export function AssetAnalyticsView({
                         {article.title}
                       </h4>
                     </button>
-
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4E4A44]">
-                      {article.summary}
-                    </p>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EAE5DC] pt-2.5 text-[11px] text-[#6E6960]">

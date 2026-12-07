@@ -205,24 +205,6 @@ function extractAtomLink(block: string): string {
   return extractTag(block, 'link');
 }
 
-function extractImageUrl(block: string, rawDesc: string): string | undefined {
-  const candidates: Array<string | undefined> = [
-    block.match(/<media:content[^>]+url=["']([^"']+)["'][^>]*>/i)?.[1],
-    block.match(/<media:thumbnail[^>]+url=["']([^"']+)["'][^>]*>/i)?.[1],
-    block.match(/<enclosure[^>]+url=["']([^"']+)["'][^>]*type=["']image\/[^"']+["'][^>]*>/i)?.[1],
-    block.match(/<enclosure[^>]+type=["']image\/[^"']+["'][^>]*url=["']([^"']+)["'][^>]*>/i)?.[1],
-    decodeHtmlEntities(rawDesc).match(/<img[^>]+src=["']([^"']+)["'][^>]*>/i)?.[1],
-  ];
-  for (const raw of candidates) {
-    if (!raw) continue;
-    const cleaned = decodeHtmlEntities(raw).trim();
-    if (isSafeHttpUrl(cleaned) && !/favicon|logo-small|pixel|1x1/i.test(cleaned)) {
-      return cleaned;
-    }
-  }
-  return undefined;
-}
-
 function makeStableId(source: string, title: string): string {
   const base = `${source}:${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 64)}`;
   let hash = 0;
@@ -290,14 +272,12 @@ export function parseRssItems(
     const category = refineCategory(combinedText, config.defaultCategory);
     const topic = classifyNewsTopic(combinedText, category);
     const relatedSymbols = detectRelatedSymbols(combinedText);
-    const imageUrl = extractImageUrl(block, rawDesc);
 
     articles.push({
       id: makeStableId(source, title),
       title,
       summary,
       url,
-      imageUrl,
       source,
       category,
       topic,
