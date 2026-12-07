@@ -30,11 +30,11 @@ const FAVORITES_KEY = 'nusabrief_favorites_v1';
 const BOOKMARKS_KEY = 'nusabrief_bookmarks_v1';
 const THEME_KEY = 'nusabrief_theme_v1';
 
-const NAV_TABS: Array<{ id: DashboardView; label: string }> = [
-  { id: 'news', label: 'Berita & Briefing' },
-  { id: 'markets', label: 'Saham & Forex' },
-  { id: 'simulator', label: 'Simulasi Pemula' },
-  { id: 'rates', label: 'Kurs & Jadwal Bursa' },
+const NAV_TABS: Array<{ id: DashboardView; label: string; shortLabel: string }> = [
+  { id: 'news', label: 'Berita & Briefing', shortLabel: 'Briefing' },
+  { id: 'markets', label: 'Saham & Forex', shortLabel: 'Pasar' },
+  { id: 'simulator', label: 'Simulasi Pemula', shortLabel: 'Simulasi' },
+  { id: 'rates', label: 'Kurs & Jadwal Bursa', shortLabel: 'Kurs' },
 ];
 
 function formatWibClock(date: Date): string {
@@ -358,11 +358,11 @@ export function DashboardClient({
           </div>
         </div>
 
-        {/* Mobile Navigation Strip */}
+        {/* Mobile Navigation Strip — 4 Equal Columns, Zero Clipping */}
         <div className="border-t border-white/10 bg-[#1A1916] md:hidden">
           <nav
             aria-label="Navigasi mobile"
-            className="flex items-center gap-1 overflow-x-auto px-3 py-1.5"
+            className="grid grid-cols-4 gap-1 px-2.5 py-1.5"
           >
             {NAV_TABS.map((tab) => {
               const isActive = activeView === tab.id;
@@ -371,11 +371,13 @@ export function DashboardClient({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveView(tab.id)}
-                  className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
-                    isActive ? 'bg-white/15 text-[#FAF8F4]' : 'text-[#A8A297]'
+                  className={`rounded-lg py-1.5 text-center text-[11px] font-semibold transition ${
+                    isActive
+                      ? 'bg-white/15 text-[#FAF8F4]'
+                      : 'text-[#A8A297] hover:text-[#FAF8F4]'
                   }`}
                 >
-                  {tab.label}
+                  {tab.shortLabel}
                 </button>
               );
             })}
@@ -389,7 +391,10 @@ export function DashboardClient({
       )}
 
       {/* Main Ivory Reading Canvas */}
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-7 px-4 py-6 sm:px-6 sm:py-8">
+      <main
+        key={activeView}
+        className="animate-view-enter mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-7 px-4 py-6 sm:px-6 sm:py-8"
+      >
         {activeView === 'news' && (
           <NewsBriefingHub
             assets={assets}

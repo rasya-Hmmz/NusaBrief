@@ -127,33 +127,33 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
         {/* Konverter Kurs Forex Live */}
         <section className="editorial-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-7">
           <div>
-            <div className="border-b-2 border-[#171614] pb-2.5">
-              <h2 className="font-serif text-2xl font-bold text-[#171614]">
+            <div className="border-b border-[#EAE5DC] pb-3">
+              <h2 className="font-serif text-2xl font-bold text-[#141311]">
                 Konverter Kurs Forex Live
               </h2>
-              <p className="text-xs text-[#6F695F]">
+              <p className="mt-0.5 text-xs text-[#6E6960]">
                 Dihitung langsung dari kurs USD/IDR dan pasangan mata uang utama dunia
               </p>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
               <label className="flex flex-col gap-1 sm:col-span-4">
-                <span className="text-[11px] font-semibold text-[#4A463F]">Jumlah</span>
+                <span className="text-[11px] font-semibold text-[#4E4A44]">Jumlah</span>
                 <input
                   type="number"
                   step="any"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="editorial-input px-3 py-2 font-mono text-sm tabular-nums"
+                  className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                 />
               </label>
 
               <label className="flex flex-col gap-1 sm:col-span-3">
-                <span className="text-[11px] font-semibold text-[#4A463F]">Dari</span>
+                <span className="text-[11px] font-semibold text-[#4E4A44]">Dari</span>
                 <select
                   value={fromCode}
                   onChange={(e) => setFromCode(e.target.value as CurrencyCode)}
-                  className="editorial-input px-3 py-2 font-mono text-sm"
+                  className="editorial-input rounded-xl px-3 py-2 font-mono text-sm"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -168,18 +168,18 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
                   type="button"
                   onClick={handleSwap}
                   aria-label="Tukar mata uang"
-                  className="inline-flex h-10 w-10 items-center justify-center border border-[#D6CEC0] bg-[#FBF8F2] text-[#171614] transition hover:border-[#171614] hover:bg-[#171614] hover:text-[#FBF8F2]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5E0D6] bg-[#FAF8F4] text-[#141311] transition hover:border-[#141311] hover:bg-[#141311] hover:text-white"
                 >
                   <ArrowLeftRight className="h-4 w-4" />
                 </button>
               </div>
 
               <label className="flex flex-col gap-1 sm:col-span-3">
-                <span className="text-[11px] font-semibold text-[#4A463F]">Ke</span>
+                <span className="text-[11px] font-semibold text-[#4E4A44]">Ke</span>
                 <select
                   value={toCode}
                   onChange={(e) => setToCode(e.target.value as CurrencyCode)}
-                  className="editorial-input px-3 py-2 font-mono text-sm"
+                  className="editorial-input rounded-xl px-3 py-2 font-mono text-sm"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -190,15 +190,15 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
               </label>
             </div>
 
-            <div className="mt-5 border border-[#171614] bg-[#FBF8F2] p-5">
-              <p className="font-mono text-xs text-[#6F695F] tabular-nums">
+            <div className="mt-5 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-5">
+              <p className="font-mono text-xs text-[#6E6960] tabular-nums">
                 {Number(amount || 0).toLocaleString('en-US')} {fromCode} =
               </p>
-              <p className="mt-1 font-mono text-3xl font-bold text-[#171614] tabular-nums">
+              <p className="mt-1 font-mono text-3xl font-bold text-[#141311] tabular-nums">
                 {formatRateValue(convertedValue, toCode)}{' '}
-                <span className="text-lg font-semibold text-[#8B2635]">{toCode}</span>
+                <span className="text-lg font-semibold text-[#9B1C31]">{toCode}</span>
               </p>
-              <p className="mt-2 font-mono text-[11px] text-[#6F695F] tabular-nums">
+              <p className="mt-2 font-mono text-[11px] text-[#6E6960] tabular-nums">
                 1 {fromCode} = {formatRateValue(unitRate, toCode)} {toCode}
               </p>
             </div>
@@ -219,7 +219,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
                   setFromCode(preset.f);
                   setToCode(preset.t);
                 }}
-                className="border border-[#D6CEC0] bg-[#FBF8F2] px-2.5 py-1 font-mono text-[11px] text-[#3F3B35] transition hover:border-[#171614] hover:text-[#171614]"
+                className="rounded-lg border border-[#E5E0D6] bg-[#FAF8F4] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#3C3934] transition hover:border-[#141311] hover:bg-white hover:text-[#141311]"
               >
                 {preset.label}
               </button>
@@ -229,11 +229,11 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
 
         {/* Jadwal Bursa Dunia (WIB) */}
         <section className="editorial-card flex flex-col rounded-2xl p-5 sm:p-6 lg:col-span-5">
-          <div className="border-b-2 border-[#171614] pb-2.5">
-            <h2 className="font-serif text-2xl font-bold text-[#171614]">
+          <div className="border-b border-[#EAE5DC] pb-3">
+            <h2 className="font-serif text-2xl font-bold text-[#141311]">
               Jadwal Bursa Dunia (WIB)
             </h2>
-            <p className="text-xs text-[#6F695F]">Status sesi pasar aktif dalam zona waktu UTC+7</p>
+            <p className="mt-0.5 text-xs text-[#6E6960]">Status sesi pasar aktif dalam zona waktu UTC+7</p>
           </div>
 
           <div className="mt-2 divide-y divide-[#D6CEC0]">
@@ -269,7 +269,7 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
           </p>
         </div>
 
-        <div className="overflow-x-auto border border-[#D6CEC0] bg-[#FBF8F2]">
+        <div className="overflow-x-auto rounded-xl border border-[#EAE5DC] bg-white">
           <table className="w-full min-w-[640px] border-collapse text-right font-mono text-xs tabular-nums">
             <thead className="bg-[#EDE6D8]">
               <tr className="border-b border-[#D6CEC0] text-[10px] uppercase tracking-wider text-[#4A463F]">

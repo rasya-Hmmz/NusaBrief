@@ -70,11 +70,11 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
         {/* 1. Kalkulator Lot & Untung/Rugi IDX */}
         <section className="editorial-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-6">
           <div>
-            <div className="border-b border-[#171614] pb-2.5">
-              <h3 className="font-serif text-xl font-bold text-[#171614]">
+            <div className="border-b border-[#EAE5DC] pb-3">
+              <h3 className="font-serif text-xl font-bold text-[#141311]">
                 Kalkulator Lot &amp; Untung/Rugi IDX
               </h3>
-              <p className="text-xs text-[#6F695F]">
+              <p className="mt-0.5 text-xs text-[#6E6960]">
                 Pilih saham IDX live untuk langsung tahu harga 1 lot dan hasil skenarionya
               </p>
             </div>
@@ -87,10 +87,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     key={stock.symbol}
                     type="button"
                     onClick={() => handleSelectIdxStock(stock)}
-                    className={`border px-2.5 py-1 font-mono text-xs transition ${
+                    className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition ${
                       active
-                        ? 'border-[#171614] bg-[#171614] font-semibold text-[#FBF8F2]'
-                        : 'border-[#D6CEC0] bg-[#FBF8F2] text-[#3F3B35] hover:border-[#171614]'
+                        ? 'border-[#141311] bg-[#141311] font-semibold text-[#FAF8F4]'
+                        : 'border-[#E5E0D6] bg-[#FAF8F4] text-[#3C3934] hover:border-[#141311]'
                     }`}
                   >
                     {stock.displaySymbol} · Rp {Math.round(stock.price).toLocaleString('id-ID')}
@@ -101,7 +101,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold text-[#4A463F]">
+                <span className="text-[11px] font-semibold text-[#4E4A44]">
                   Harga per Lembar (Rp)
                 </span>
                 <input
@@ -110,22 +110,22 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                   step={25}
                   value={sharePrice}
                   onChange={(e) => setSharePrice(Math.max(1, Number(e.target.value) || 0))}
-                  className="editorial-input px-3 py-2 font-mono text-sm tabular-nums"
+                  className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                 />
-                <span className="font-mono text-[10px] font-semibold text-[#8B2635]">
+                <span className="font-mono text-[10px] font-semibold text-[#9B1C31]">
                   1 Lot (100 lbr) = {formatRupiah(lotResult.pricePerLot)}
                 </span>
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold text-[#4A463F]">Jumlah Lot</span>
+                <span className="text-[11px] font-semibold text-[#4E4A44]">Jumlah Lot</span>
                 <input
                   type="number"
                   min={1}
                   max={10000}
                   value={lots}
                   onChange={(e) => setLots(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
-                  className="editorial-input px-3 py-2 font-mono text-sm tabular-nums"
+                  className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                 />
                 <div className="flex flex-wrap gap-1 pt-0.5">
                   {[1, 5, 10, 25].map((preset) => (
@@ -133,7 +133,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                       key={preset}
                       type="button"
                       onClick={() => setLots(preset)}
-                      className="border border-[#D6CEC0] bg-[#FBF8F2] px-1.5 py-0.5 font-mono text-[10px] text-[#4A463F] hover:border-[#171614] hover:text-[#171614]"
+                      className="rounded-md border border-[#E5E0D6] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] text-[#4E4A44] hover:border-[#141311] hover:text-[#141311]"
                     >
                       {preset} Lot
                     </button>
@@ -142,7 +142,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
               </label>
             </div>
 
-            <div className="mt-4 border border-[#D6CEC0] bg-[#FBF8F2] p-3.5">
+            <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[#3F3B35]">
                   Skenario Perubahan Harga
@@ -184,7 +184,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
             </div>
 
             {/* Result Block */}
-            <div className="mt-4 border border-[#171614] bg-[#FBF8F2] p-4">
+            <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-4">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6F695F]">
                   Estimasi Hasil Bersih
@@ -248,11 +248,11 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
         {/* 2. Simulasi Nabung Saham Rutin (DCA) */}
         <section className="editorial-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-6">
           <div>
-            <div className="border-b border-[#171614] pb-2.5">
-              <h3 className="font-serif text-xl font-bold text-[#171614]">
+            <div className="border-b border-[#EAE5DC] pb-3">
+              <h3 className="font-serif text-xl font-bold text-[#141311]">
                 Simulasi Nabung Saham Rutin (DCA)
               </h3>
-              <p className="text-xs text-[#6F695F]">
+              <p className="mt-0.5 text-xs text-[#6E6960]">
                 Gambaran efek menabung rutin setiap bulan + bunga majemuk (compounding)
               </p>
             </div>
@@ -260,7 +260,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
             <div className="mt-4 flex flex-col gap-4">
               <div>
                 <label className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-[#4A463F]">
+                  <span className="text-[11px] font-semibold text-[#4E4A44]">
                     Setoran Rutin per Bulan (Rp)
                   </span>
                   <input
@@ -269,7 +269,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     step={100000}
                     value={monthlyAmount}
                     onChange={(e) => setMonthlyAmount(Math.max(0, Number(e.target.value) || 0))}
-                    className="editorial-input px-3 py-2 font-mono text-sm tabular-nums"
+                    className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                   />
                 </label>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -283,10 +283,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                       key={p.label}
                       type="button"
                       onClick={() => setMonthlyAmount(p.val)}
-                      className={`border px-2 py-0.5 font-mono text-[10px] transition ${
+                      className={`rounded-lg border px-2.5 py-0.5 font-mono text-[10px] transition ${
                         monthlyAmount === p.val
-                          ? 'border-[#171614] bg-[#171614] text-[#FBF8F2]'
-                          : 'border-[#D6CEC0] bg-[#FBF8F2] text-[#4A463F] hover:border-[#171614]'
+                          ? 'border-[#141311] bg-[#141311] text-[#FAF8F4]'
+                          : 'border-[#E5E0D6] bg-[#FAF8F4] text-[#4E4A44] hover:border-[#141311]'
                       }`}
                     >
                       {p.label}
@@ -296,10 +296,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="border border-[#D6CEC0] bg-[#FBF8F2] p-3">
+                <div className="rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#4A463F]">Durasi Menabung</span>
-                    <span className="font-mono font-bold text-[#171614]">{years} Tahun</span>
+                    <span className="text-[#4E4A44]">Durasi Menabung</span>
+                    <span className="font-mono font-bold text-[#141311]">{years} Tahun</span>
                   </div>
                   <input
                     type="range"
@@ -311,9 +311,9 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                   />
                 </div>
 
-                <div className="border border-[#D6CEC0] bg-[#FBF8F2] p-3">
+                <div className="rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#4A463F]">Asumsi Return / Thn</span>
+                    <span className="text-[#4E4A44]">Asumsi Return / Thn</span>
                     <span className="font-mono font-bold text-[#166534]">{annualReturn}%</span>
                   </div>
                   <div className="mt-2 flex gap-1">
@@ -326,10 +326,10 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                         key={opt.val}
                         type="button"
                         onClick={() => setAnnualReturn(opt.val)}
-                        className={`flex-1 border py-1 text-[10px] font-semibold transition ${
+                        className={`flex-1 rounded-md border py-1 text-[10px] font-semibold transition ${
                           annualReturn === opt.val
-                            ? 'border-[#171614] bg-[#171614] text-[#FBF8F2]'
-                            : 'border-[#D6CEC0] bg-[#F6F1E7] text-[#4A463F] hover:border-[#171614]'
+                            ? 'border-[#141311] bg-[#141311] text-[#FAF8F4]'
+                            : 'border-[#E5E0D6] bg-white text-[#4E4A44] hover:border-[#141311]'
                         }`}
                       >
                         {opt.label}
@@ -340,7 +340,7 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
               </div>
 
               {/* Projection Result */}
-              <div className="border border-[#171614] bg-[#FBF8F2] p-4">
+              <div className="rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-4">
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6F695F]">
                   Estimasi Nilai Setelah {years} Tahun ({dcaResult.months}x setor)
                 </p>
