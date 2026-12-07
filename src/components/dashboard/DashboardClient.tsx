@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Moon, RefreshCw, Search, Sun } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUp, BookOpen, CheckCircle2, Moon, RefreshCw, Search, Sun } from 'lucide-react';
 import type { Candle, MarketAsset, NewsArticle, Timeframe } from '@/lib/types';
 import { BenchmarkStrip } from './BenchmarkStrip';
 import { NewsBriefingHub } from './NewsBriefingHub';
@@ -93,6 +93,40 @@ export function DashboardClient({
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>('');
   const [todayLabel, setTodayLabel] = useState<string>('Edisi Pasar Hari Ini');
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 2200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const syncUrl = useCallback((view: DashboardView, symbol: string) => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    if (view !== 'news') params.set('tab', view);
+    if (view === 'markets' && symbol !== 'IHSG') params.set('asset', symbol);
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      window.history.pushState({ view, symbol }, '', nextUrl);
+    }
+  }, []);
 
   useEffect(() => {
     const now = new Date();
@@ -116,16 +150,56 @@ export function DashboardClient({
     }
   }, []);
 
-  // Global Ctrl+K / Cmd+K shortcut for Command Search
+  // Global keyboard shortcuts: Ctrl+K or "/" for Quick Search, Esc to close modals/drawers
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (searchOpen) setSearchOpen(false);
+        else if (readingArticle) setReadingArticle(null);
+        else if (glossaryOpen) setGlossaryOpen(false);
+        else if (aboutOpen) setAboutOpen(false);
+        return;
+      }
+
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+          return;
+        }
+        e.preventDefault();
+        setSearchOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, [aboutOpen, glossaryOpen, readingArticle, searchOpen]);
+
+  // Lock background scroll when any drawer or modal is open
+  const anyOverlayOpen = Boolean(readingArticle) || glossaryOpen || searchOpen || aboutOpen;
+  useEffect(() => {
+    if (!anyOverlayOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [anyOverlayOpen]);
+
+  // Show floating scroll-to-top button after scrolling down
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 420);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
@@ -136,39 +210,39 @@ export function DashboardClient({
   }, [nightMode]);
 
   const toggleNightMode = () => {
-    setNightMode((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(THEME_KEY, next ? 'night' : 'day');
-      } catch {
-        // Ignore
-      }
-      return next;
-    });
+    const next = !nightMode;
+    setNightMode(next);
+    try {
+      window.localStorage.setItem(THEME_KEY, next ? 'night' : 'day');
+    } catch {
+      // Ignore
+    }
+    showToast(next ? 'Mode Malam aktif' : 'Mode Siang aktif');
   };
 
   const toggleFavorite = (symbol: string) => {
-    const next = favorites.includes(symbol)
-      ? favorites.filter((s) => s !== symbol)
-      : [...favorites, symbol];
+    const exists = favorites.includes(symbol);
+    const next = exists ? favorites.filter((s) => s !== symbol) : [...favorites, symbol];
     setFavorites(next);
     try {
       window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
     } catch {
       // Ignore
     }
+    const label = assets.find((a) => a.symbol === symbol)?.displaySymbol ?? symbol;
+    showToast(exists ? `${label} dihapus dari Favorit` : `${label} ditambahkan ke Favorit`);
   };
 
   const toggleBookmark = (id: string) => {
-    const next = bookmarkedIds.includes(id)
-      ? bookmarkedIds.filter((b) => b !== id)
-      : [...bookmarkedIds, id];
+    const exists = bookmarkedIds.includes(id);
+    const next = exists ? bookmarkedIds.filter((b) => b !== id) : [...bookmarkedIds, id];
     setBookmarkedIds(next);
     try {
       window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
     } catch {
       // Ignore
     }
+    showToast(exists ? 'Headline dihapus dari Tersimpan' : 'Headline disimpan');
   };
 
   const refreshAll = useCallback(async (forceNews = false) => {
@@ -199,13 +273,17 @@ export function DashboardClient({
         }
       }
 
-      setLastUpdatedLabel(formatWibClock(new Date()));
+      const updatedStamp = formatWibClock(new Date());
+      setLastUpdatedLabel(updatedStamp);
+      if (forceNews) {
+        showToast(`Data & berita diperbarui · ${updatedStamp}`);
+      }
     } catch {
       // Keep current state
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -234,9 +312,52 @@ export function DashboardClient({
     }
   }, []);
 
+  // Sync initial URL query params (?tab=...&asset=...) and browser Back/Forward navigation
+  useEffect(() => {
+    const applyFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab') as DashboardView | null;
+      const validTab: DashboardView =
+        tabParam && ['news', 'markets', 'simulator', 'rates'].includes(tabParam)
+          ? tabParam
+          : 'news';
+      const assetParam = params.get('asset');
+      const matchedAsset = assetParam
+        ? assets.find(
+            (a) =>
+              a.symbol.toLowerCase() === assetParam.toLowerCase() ||
+              a.displaySymbol.toLowerCase() === assetParam.toLowerCase()
+          )
+        : null;
+
+      setActiveView(validTab);
+      if (matchedAsset) {
+        setSelectedSymbol(matchedAsset.symbol);
+        if (matchedAsset.symbol !== 'IHSG') {
+          void fetchCandlesFor(matchedAsset.symbol, timeframe);
+        }
+      }
+    };
+
+    applyFromUrl();
+    window.addEventListener('popstate', applyFromUrl);
+    return () => window.removeEventListener('popstate', applyFromUrl);
+    // Run once on mount + listen to popstate
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleTabChange = (nextView: DashboardView) => {
+    setActiveView(nextView);
+    syncUrl(nextView, selectedSymbol);
+    if (typeof window !== 'undefined' && window.scrollY > 120) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleInspectAsset = (symbol: string) => {
     setSelectedSymbol(symbol);
     setActiveView('markets');
+    syncUrl('markets', symbol);
     void fetchCandlesFor(symbol, timeframe);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -246,6 +367,7 @@ export function DashboardClient({
   const handleSelectAssetInAnalytics = (symbol: string) => {
     if (symbol === selectedSymbol) return;
     setSelectedSymbol(symbol);
+    syncUrl('markets', symbol);
     void fetchCandlesFor(symbol, timeframe);
   };
 
@@ -301,7 +423,7 @@ export function DashboardClient({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveView(tab.id)}
+                  onClick={() => handleTabChange(tab.id)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     isActive
                       ? 'bg-white/12 text-[#FAF8F4]'
@@ -373,7 +495,7 @@ export function DashboardClient({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveView(tab.id)}
+                  onClick={() => handleTabChange(tab.id)}
                   className={`rounded-lg py-1.5 text-center text-[11px] font-semibold transition ${
                     isActive
                       ? 'bg-white/15 text-[#FAF8F4]'
@@ -453,7 +575,12 @@ export function DashboardClient({
             Seluruh berita, data harga, dan simulasi disajikan untuk informasi dan edukasi publik.
             Bukan nasihat keuangan atau ajakan transaksi.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            {lastUpdatedLabel && (
+              <span className="font-mono text-[11px] text-[#6E6960]">
+                Update {lastUpdatedLabel}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setAboutOpen(true)}
@@ -467,6 +594,31 @@ export function DashboardClient({
           </div>
         </div>
       </footer>
+
+      {/* Floating Scroll-to-Top Button */}
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Kembali ke atas"
+          title="Kembali ke atas"
+          className="fixed bottom-5 right-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0D6] bg-[#141311] text-[#FAF8F4] shadow-lg transition hover:bg-[#9B1C31]"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
+      )}
+
+      {/* Non-Intrusive Feedback Toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#141311] px-4 py-2 text-xs font-medium text-[#FAF8F4] shadow-lg"
+        >
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+          <span className="whitespace-nowrap">{toastMessage}</span>
+        </div>
+      )}
 
       {/* Slide-over Drawers */}
       <NewsReaderDrawer

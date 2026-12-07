@@ -71,6 +71,7 @@ export function NewsBriefingHub({
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('briefing');
   const [showGuide, setShowGuide] = useState(false);
   const [copiedBriefing, setCopiedBriefing] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const briefing = useMemo(() => buildDailyBriefing(assets), [assets]);
 
@@ -85,6 +86,7 @@ export function NewsBriefingHub({
 
   const handleCategoryChange = (next: CategoryFilter) => {
     setCategory(next);
+    setVisibleCount(12);
     if ((next === 'global' || next === 'forex') && language === 'id') {
       const hasIdInCat = articles.some((a) => a.category === next && a.language === 'id');
       if (!hasIdInCat) setLanguage('all');
@@ -131,6 +133,8 @@ export function NewsBriefingHub({
   const wireArticles = featured
     ? filteredArticles.slice(1 + leadSubStories.length)
     : [];
+  const visibleWireArticles = wireArticles.slice(0, visibleCount);
+  const remainingWireCount = Math.max(0, wireArticles.length - visibleWireArticles.length);
 
   const handleSymbolClick = (displaySym: string) => {
     const matched = assetByDisplay.get(displaySym.toUpperCase());
@@ -529,7 +533,10 @@ export function NewsBriefingHub({
               <input
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setVisibleCount(12);
+                }}
                 placeholder="Cari IHSG, BBCA, The Fed, Rupiah..."
                 className="editorial-input w-full rounded-xl py-2 pl-9 pr-3 text-xs placeholder:text-[#8C857B]"
               />
@@ -580,7 +587,10 @@ export function NewsBriefingHub({
                   <button
                     key={lang.id}
                     type="button"
-                    onClick={() => setLanguage(lang.id)}
+                    onClick={() => {
+                      setLanguage(lang.id);
+                      setVisibleCount(12);
+                    }}
                     className={`rounded-md px-2.5 py-1 font-semibold transition ${
                       language === lang.id
                         ? 'bg-white text-[#141311] shadow-xs'
@@ -596,9 +606,10 @@ export function NewsBriefingHub({
         </div>
 
         {/* Clean 2-Column Data Wire Grid */}
-        {wireArticles.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {wireArticles.map((article) => {
+        {visibleWireArticles.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {visibleWireArticles.map((article) => {
               const isSaved = bookmarkedIds.includes(article.id);
               const impact = explainNewsImpact(article);
               const catMeta = CATEGORY_META[article.category];
@@ -708,7 +719,32 @@ export function NewsBriefingHub({
                 </article>
               );
             })}
-          </div>
+            </div>
+
+            {remainingWireCount > 0 && (
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 12)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#141311] bg-white px-5 py-2.5 text-xs font-semibold text-[#141311] transition hover:bg-[#141311] hover:text-[#FAF8F4]"
+                >
+                  Muat {Math.min(12, remainingWireCount)} headline lagi
+                  <span className="font-mono text-[10px] opacity-70">
+                    ({remainingWireCount} tersisa)
+                  </span>
+                </button>
+                {remainingWireCount > 12 && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(wireArticles.length)}
+                    className="rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[#6E6960] transition hover:text-[#141311]"
+                  >
+                    Tampilkan semua
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         ) : (
           !featured && (
             <div className="editorial-card rounded-2xl py-12 text-center text-xs text-[#6E6960]">
