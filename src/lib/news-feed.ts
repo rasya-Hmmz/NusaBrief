@@ -214,6 +214,43 @@ function makeStableId(source: string, title: string): string {
   return `${source.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${hash.toString(36)}`;
 }
 
+const TRUSTED_AGGREGATOR_PUBLISHERS = [
+  'cnbc',
+  'cnn indonesia',
+  'antara',
+  'kontan',
+  'bisnis',
+  'kompas',
+  'detik',
+  'tempo',
+  'katadata',
+  'investor.id',
+  'emitennews',
+  'idn financials',
+  'bloomberg',
+  'reuters',
+  'wall street journal',
+  'wsj',
+  'financial times',
+  'yahoo finance',
+  'investing.com',
+  'marketwatch',
+  'barron',
+  'nasdaq',
+  'the economist',
+  'forex.com',
+  'fxempire',
+  'tradingview',
+  'bank indonesia',
+  'bei',
+  'idx',
+];
+
+function isTrustedGoogleNewsPublisher(sourceName: string): boolean {
+  const lower = sourceName.toLowerCase();
+  return TRUSTED_AGGREGATOR_PUBLISHERS.some((allowed) => lower.includes(allowed));
+}
+
 export function parseRssItems(
   xml: string,
   config: Pick<FeedSourceConfig, 'name' | 'defaultCategory' | 'language' | 'maxItems'>
@@ -222,9 +259,11 @@ export function parseRssItems(
   const entryMatches = itemMatches.length > 0 ? [] : (xml.match(/<entry\b[\s\S]*?<\/entry>/gi) ?? []);
   const blocks = itemMatches.length > 0 ? itemMatches : entryMatches;
 
+  const isGoogleAggregator = config.name.startsWith('Google News');
   const articles: NewsArticle[] = [];
 
-  for (const block of blocks.slice(0, config.maxItems)) {
+  for (const block of blocks) {
+    if (articles.length >= config.maxItems) break;
     const rawTitle = extractTag(block, 'title');
     const rawLink = itemMatches.length > 0 ? extractTag(block, 'link') : extractAtomLink(block);
     const rawDesc =
@@ -241,13 +280,18 @@ export function parseRssItems(
     let source = config.name;
 
     // Google News titles often end with " - Publisher Name"
-    if (config.name.startsWith('Google News') && title.includes(' - ')) {
+    if (isGoogleAggregator && title.includes(' - ')) {
       const idx = title.lastIndexOf(' - ');
       const maybePub = title.slice(idx + 3).trim();
       if (maybePub.length > 1 && maybePub.length < 40) {
         source = maybePub;
         title = title.slice(0, idx).trim();
       }
+    }
+
+    // Filter out unverified/obscure blogs from Google News wildcard feeds
+    if (isGoogleAggregator && !isTrustedGoogleNewsPublisher(source)) {
+      continue;
     }
 
     const url = decodeHtmlEntities(rawLink).trim();

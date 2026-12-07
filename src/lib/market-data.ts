@@ -385,16 +385,41 @@ async function fetchYahooQuote(yahooSymbol: string): Promise<Partial<MarketAsset
     if (!meta || typeof meta.regularMarketPrice !== 'number') return null;
 
     const price = Number(meta.regularMarketPrice);
-    const closesRaw: unknown[] = result?.indicators?.quote?.[0]?.close ?? [];
-    const validCloses = closesRaw
-      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0);
+    if (!Number.isFinite(price) || price <= 0) return null;
 
-    // Accurate previous trading day close from history or meta
-    const prevFromHistory =
-      validCloses.length >= 2 ? validCloses[validCloses.length - 2] : undefined;
-    const prev = Number(
-      meta.previousClose || prevFromHistory || meta.chartPreviousClose || price
-    );
+    const timestampsRaw: unknown[] = result?.timestamp ?? [];
+    const closesRaw: unknown[] = result?.indicators?.quote?.[0]?.close ?? [];
+    const validPairs: Array<{ ts: number; close: number }> = [];
+    for (let i = 0; i < closesRaw.length; i += 1) {
+      const c = closesRaw[i];
+      const t = timestampsRaw[i];
+      if (typeof c === 'number' && Number.isFinite(c) && c > 0 && typeof t === 'number') {
+        validPairs.push({ ts: t * 1000, close: c });
+      }
+    }
+    const validCloses = validPairs.map((p) => p.close);
+
+    // Accurate previous trading day close: prefer meta.previousClose, otherwise strictly earlier trading date
+    const marketTimeMs =
+      typeof meta.regularMarketTime === 'number' ? meta.regularMarketTime * 1000 : Date.now();
+    const marketDayKey = new Date(marketTimeMs).toISOString().slice(0, 10);
+    let prevFromHistory: number | undefined;
+    for (let i = validPairs.length - 1; i >= 0; i -= 1) {
+      const dayKey = new Date(validPairs[i].ts).toISOString().slice(0, 10);
+      if (dayKey < marketDayKey) {
+        prevFromHistory = validPairs[i].close;
+        break;
+      }
+    }
+    if (prevFromHistory === undefined && validCloses.length >= 2) {
+      prevFromHistory = validCloses[validCloses.length - 2];
+    }
+
+    const metaPrev =
+      typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose) && meta.previousClose > 0
+        ? meta.previousClose
+        : undefined;
+    const prev = Number(metaPrev ?? prevFromHistory ?? price);
     const changePercent = prev > 0 ? ((price - prev) / prev) * 100 : 0;
 
     const sparkline = validCloses.slice(-10);
@@ -407,12 +432,15 @@ async function fetchYahooQuote(yahooSymbol: string): Promise<Partial<MarketAsset
         ? new Date(meta.regularMarketTime * 1000).toISOString()
         : undefined;
 
+    const rawHigh = Number(meta.regularMarketDayHigh || price);
+    const rawLow = Number(meta.regularMarketDayLow || price);
+
     return {
       price,
       previousClose: prev,
       changePercent: Number(changePercent.toFixed(2)),
-      high24h: Number(meta.regularMarketDayHigh || price * 1.012),
-      low24h: Number(meta.regularMarketDayLow || price * 0.988),
+      high24h: Math.max(rawHigh, rawLow, price),
+      low24h: Math.min(rawHigh, rawLow, price),
       fiftyTwoWeekHigh:
         typeof meta.fiftyTwoWeekHigh === 'number' ? Number(meta.fiftyTwoWeekHigh) : undefined,
       fiftyTwoWeekLow:
@@ -535,38 +563,7 @@ export async function getMarketOverview(): Promise<{
   };
 }
 
-function generateSyntheticCandles(basePrice: number, timeframe: Timeframe, count = 60): Candle[] {
-  const stepMs =
-    timeframe === '15m'
-      ? 15 * 60_000
-      : timeframe === '1h'
-        ? 60 * 60_000
-        : timeframe === '4h'
-          ? 4 * 60 * 60_000
-          : 24 * 60 * 60_000;
-  const now = Date.now();
-  const candles: Candle[] = [];
-  let cursor = basePrice * 0.965;
-
-  for (let i = count - 1; i >= 0; i -= 1) {
-    const wave = Math.sin(i * 0.32) * 0.006 + Math.cos(i * 0.17) * 0.004;
-    const open = cursor;
-    const close = i === 0 ? basePrice : Math.max(0.0001, open * (1 + wave + 0.0006));
-    const spread = Math.abs(close - open) + basePrice * 0.003;
-    const high = Math.max(open, close) + spread * 0.55;
-    const low = Math.max(0.0001, Math.min(open, close) - spread * 0.5);
-    candles.push({
-      time: now - i * stepMs,
-      open,
-      high,
-      low,
-      close,
-      volume: Math.round(1200 + Math.abs(Math.sin(i * 0.9)) * 4500),
-    });
-    cursor = close;
-  }
-  return candles;
-}
+const candleCache = new Map<string, { candles: Candle[]; fetchedAt: number }>();
 
 export async function getMarketCandles(
   symbol: string,
@@ -576,6 +573,8 @@ export async function getMarketCandles(
   if (!def) {
     return { candles: [], isLive: false };
   }
+
+  const cacheKey = `${symbol}:${timeframe}`;
 
   if (def.yahooSymbol) {
     try {
@@ -596,29 +595,43 @@ export async function getMarketCandles(
             const h = quote.high?.[i];
             const l = quote.low?.[i];
             const c = quote.close?.[i];
-            if (o != null && h != null && l != null && c != null) {
+            if (
+              typeof o === 'number' &&
+              typeof h === 'number' &&
+              typeof l === 'number' &&
+              typeof c === 'number' &&
+              Number.isFinite(o) &&
+              Number.isFinite(h) &&
+              Number.isFinite(l) &&
+              Number.isFinite(c) &&
+              c > 0
+            ) {
               candles.push({
                 time: timestamps[i] * 1000,
-                open: Number(o),
-                high: Number(h),
-                low: Number(l),
-                close: Number(c),
+                open: o,
+                high: h,
+                low: l,
+                close: c,
                 volume: Number(quote.volume?.[i] ?? 0),
               });
             }
           }
           if (candles.length > 0) {
-            return { candles: candles.slice(-70), isLive: true };
+            const trimmed = candles.slice(-70);
+            candleCache.set(cacheKey, { candles: trimmed, fetchedAt: Date.now() });
+            return { candles: trimmed, isLive: true };
           }
         }
       }
     } catch {
-      // fall through to synthetic
+      // Never fabricate synthetic prices — fall back only to last verified real candles
     }
   }
 
-  return {
-    candles: generateSyntheticCandles(def.fallbackPrice, timeframe, 60),
-    isLive: false,
-  };
+  const cached = candleCache.get(cacheKey);
+  if (cached && cached.candles.length > 0) {
+    return { candles: cached.candles, isLive: false };
+  }
+
+  return { candles: [], isLive: false };
 }
