@@ -5,10 +5,21 @@ import { ShieldCheck, X } from 'lucide-react';
 
 interface AboutSourcesModalProps {
   open: boolean;
+  liveAssetCount: number;
+  totalAssetCount: number;
+  sourcesActiveCount: number;
+  lastUpdatedLabel: string;
   onClose: () => void;
 }
 
-export function AboutSourcesModal({ open, onClose }: AboutSourcesModalProps) {
+export function AboutSourcesModal({
+  open,
+  liveAssetCount,
+  totalAssetCount,
+  sourcesActiveCount,
+  lastUpdatedLabel,
+  onClose,
+}: AboutSourcesModalProps) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -57,6 +68,28 @@ export function AboutSourcesModal({ open, onClose }: AboutSourcesModalProps) {
         </div>
 
         <div className="mt-4 space-y-4 text-xs leading-relaxed text-[#3C3934]">
+          {/* Real-Time Data Validity Status */}
+          <div className="grid grid-cols-3 gap-2.5 rounded-xl border border-[#EAE5DC] bg-[#FAF8F4] p-3.5 text-center">
+            <div>
+              <p className="font-mono text-base font-bold text-[#15803D] tabular-nums">
+                {liveAssetCount}/{totalAssetCount}
+              </p>
+              <p className="mt-0.5 text-[10px] font-semibold text-[#6E6960]">Harga Live</p>
+            </div>
+            <div className="border-x border-[#EAE5DC] px-2">
+              <p className="font-mono text-base font-bold text-[#141311] tabular-nums">
+                {sourcesActiveCount}
+              </p>
+              <p className="mt-0.5 text-[10px] font-semibold text-[#6E6960]">Sumber Aktif</p>
+            </div>
+            <div>
+              <p className="font-mono text-xs font-bold text-[#9B1C31] tabular-nums">
+                {lastUpdatedLabel || 'Live'}
+              </p>
+              <p className="mt-1 text-[10px] font-semibold text-[#6E6960]">Sinkronisasi</p>
+            </div>
+          </div>
+
           <div>
             <h3 className="font-serif text-sm font-bold text-[#141311]">
               1. Sumber Berita Live (9 Feed Resmi)

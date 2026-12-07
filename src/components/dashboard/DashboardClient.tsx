@@ -12,6 +12,7 @@ import { AboutSourcesModal } from './AboutSourcesModal';
 import { MarketDataTable } from './MarketDataTable';
 import { AssetAnalyticsView } from './AssetAnalyticsView';
 import { AssetCompareCard } from './AssetCompareCard';
+import { SectorPulseStrip } from './SectorPulseStrip';
 import { CrossRatesView } from './CrossRatesView';
 import { SimulatorView } from './SimulatorView';
 
@@ -398,6 +399,7 @@ export function DashboardClient({
 
         {activeView === 'markets' && (
           <div className="flex flex-col gap-7">
+            <SectorPulseStrip assets={assets} onSelectAsset={handleSelectAssetInAnalytics} />
             <AssetAnalyticsView
               assets={assets}
               activeAsset={activeAsset}
@@ -473,7 +475,14 @@ export function DashboardClient({
         onOpenGlossary={() => setGlossaryOpen(true)}
       />
 
-      <AboutSourcesModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <AboutSourcesModal
+        open={aboutOpen}
+        liveAssetCount={assets.filter((a) => a.isLive).length}
+        totalAssetCount={assets.length}
+        sourcesActiveCount={sourcesActive.length}
+        lastUpdatedLabel={lastUpdatedLabel}
+        onClose={() => setAboutOpen(false)}
+      />
     </div>
   );
 }
