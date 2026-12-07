@@ -1,10 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Bookmark, BookmarkCheck, Compass, Search, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, BookmarkCheck, Check, Compass, Copy, Search, X } from 'lucide-react';
 import type { MarketAsset, NewsArticle, NewsCategory, NewsLanguage } from '@/lib/types';
 import {
   buildDailyBriefing,
+  buildShareableBriefingText,
   ECONOMIC_CALENDAR,
   explainNewsImpact,
   formatRelativeWib,
@@ -158,6 +159,22 @@ export function NewsBriefingHub({
   const [query, setQuery] = useState('');
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('briefing');
   const [showGuide, setShowGuide] = useState(false);
+  const [copiedBriefing, setCopiedBriefing] = useState(false);
+
+  const handleCopyDailyBriefing = async () => {
+    const text = buildShareableBriefingText(
+      assets,
+      filteredArticles.length > 0 ? filteredArticles : articles,
+      todayLabel || 'Hari Ini'
+    );
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedBriefing(true);
+      window.setTimeout(() => setCopiedBriefing(false), 2200);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
 
   const briefing = useMemo(() => buildDailyBriefing(assets), [assets]);
 
@@ -453,14 +470,30 @@ export function NewsBriefingHub({
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
-                <span className="text-[#8C867B]">Bingung istilah pasar?</span>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyDailyBriefing()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-semibold text-[#FAF8F4] transition hover:bg-white/[0.14]"
+                >
+                  {copiedBriefing ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <span className="text-emerald-300">Briefing Tersalin!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Salin Briefing Hari Ini</span>
+                    </>
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={onOpenGlossary}
                   className="font-semibold text-[#F3B5BF] transition hover:text-white"
                 >
-                  Buka Kamus →
+                  Kamus →
                 </button>
               </div>
             </div>

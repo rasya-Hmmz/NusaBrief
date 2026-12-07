@@ -79,6 +79,91 @@ body {
   background-size: 18px 18px;
 }
 
+/* Warm Charcoal Editorial Night Mode (Zero neon/dark-navy AI-slop) */
+.theme-night {
+  --canvas: #121110;
+  --surface: #1b1a17;
+  --surface-warm: #22211d;
+  --surface-tint: #2a2824;
+  --ink-dark: #f2efe9;
+  --ink-body: #d3cec4;
+  --ink-muted: #9a9489;
+  --border: #2e2c27;
+  background-color: #121110 !important;
+  color: #f2efe9 !important;
+}
+
+.theme-night .editorial-card,
+.theme-night .editorial-panel {
+  background-color: #1b1a17 !important;
+  border-color: #2e2c27 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.theme-night .editorial-input {
+  background-color: #161513 !important;
+  border-color: #35322c !important;
+  color: #f2efe9 !important;
+}
+
+.theme-night .editorial-input:focus {
+  border-color: #c93b52 !important;
+  box-shadow: 0 0 0 3px rgba(201, 59, 82, 0.16);
+}
+
+.theme-night .bg-\[\#FFFFFF\],
+.theme-night .bg-white {
+  background-color: #1b1a17 !important;
+}
+
+.theme-night .bg-\[\#FAF8F4\],
+.theme-night .bg-\[\#FBF8F2\],
+.theme-night .bg-\[\#F5F3EE\],
+.theme-night .bg-\[\#F6F1E7\] {
+  background-color: #23211d !important;
+}
+
+.theme-night .bg-\[\#EAE5DC\],
+.theme-night .bg-\[\#EDE6D8\] {
+  background-color: #2b2924 !important;
+}
+
+.theme-night .text-\[\#141311\],
+.theme-night .text-\[\#171614\] {
+  color: #f2efe9 !important;
+}
+
+.theme-night .text-\[\#3C3934\],
+.theme-night .text-\[\#3F3B35\],
+.theme-night .text-\[\#4E4A44\],
+.theme-night .text-\[\#4A463F\] {
+  color: #d3cec4 !important;
+}
+
+.theme-night .text-\[\#6E6960\],
+.theme-night .text-\[\#6F695F\] {
+  color: #9a9489 !important;
+}
+
+.theme-night .border-\[\#E5E0D6\],
+.theme-night .border-\[\#EAE5DC\],
+.theme-night .border-\[\#D6CEC0\],
+.theme-night .border-\[\#DFD9CE\],
+.theme-night .border-\[\#E2DCD1\],
+.theme-night .border-\[\#EFECE4\] {
+  border-color: #2e2c27 !important;
+}
+
+.theme-night .ring-\[\#EAE5DC\],
+.theme-night .ring-\[\#E5E0D6\] {
+  --tw-ring-color: #2e2c27 !important;
+}
+
+.theme-night .divide-\[\#D6CEC0\] > :not([hidden]) ~ :not([hidden]),
+.theme-night .divide-\[\#EFECE4\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2e2c27 !important;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

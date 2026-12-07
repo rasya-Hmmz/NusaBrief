@@ -588,3 +588,46 @@ export function calculateDcaSimulation(
     yearlySnapshots,
   };
 }
+
+export function buildShareableBriefingText(
+  assets: MarketAsset[],
+  articles: NewsArticle[],
+  dateLabel: string
+): string {
+  const briefing = buildDailyBriefing(assets);
+  const pick = (sym: string) => assets.find((a) => a.symbol === sym);
+  const fmt = (sym: string, label: string, prefix = '') => {
+    const a = pick(sym);
+    if (!a) return null;
+    const sign = a.changePercent >= 0 ? '+' : '';
+    const priceStr =
+      a.quoteCurrency === 'IDR'
+        ? `Rp ${Math.round(a.price).toLocaleString('id-ID')}`
+        : `${prefix}${a.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+    return `• ${label}: ${priceStr} (${sign}${a.changePercent.toFixed(2)}%)`;
+  };
+
+  const quotes = [
+    fmt('IHSG', 'IHSG'),
+    fmt('SPX', 'S&P 500'),
+    fmt('USDIDR', 'USD/IDR'),
+    fmt('XAUUSD', 'Emas Dunia', '$'),
+  ].filter((x): x is string => Boolean(x));
+
+  const topHeadlines = articles
+    .slice(0, 3)
+    .map((a, idx) => `${idx + 1}. ${a.title} (${a.source})`);
+
+  return [
+    `NusaBrief — Ringkasan Pasar (${dateLabel})`,
+    `Cuaca Pasar: ${briefing.mood}`,
+    '',
+    briefing.summary,
+    '',
+    'Indikator Utama:',
+    ...quotes,
+    ...(topHeadlines.length > 0 ? ['', 'Sorotan Berita:', ...topHeadlines] : []),
+    '',
+    '— Disusun via NusaBrief',
+  ].join('\n');
+}

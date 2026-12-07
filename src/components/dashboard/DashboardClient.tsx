@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, RefreshCw } from 'lucide-react';
+import { BookOpen, Moon, RefreshCw, Search, Sun } from 'lucide-react';
 import type { Candle, MarketAsset, NewsArticle, Timeframe } from '@/lib/types';
 import { BenchmarkStrip } from './BenchmarkStrip';
 import { NewsBriefingHub } from './NewsBriefingHub';
 import { NewsReaderDrawer } from './NewsReaderDrawer';
 import { GlossaryDrawer } from './GlossaryDrawer';
+import { CommandSearchModal } from './CommandSearchModal';
 import { MarketDataTable } from './MarketDataTable';
 import { AssetAnalyticsView } from './AssetAnalyticsView';
 import { AssetCompareCard } from './AssetCompareCard';
@@ -25,6 +26,7 @@ type DashboardView = 'news' | 'markets' | 'simulator' | 'rates';
 
 const FAVORITES_KEY = 'nusabrief_favorites_v1';
 const BOOKMARKS_KEY = 'nusabrief_bookmarks_v1';
+const THEME_KEY = 'nusabrief_theme_v1';
 
 const NAV_TABS: Array<{ id: DashboardView; label: string }> = [
   { id: 'news', label: 'Berita & Briefing' },
@@ -82,6 +84,8 @@ export function DashboardClient({
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [readingArticle, setReadingArticle] = useState<NewsArticle | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState<boolean>(false);
+  const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [nightMode, setNightMode] = useState<boolean>(false);
 
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>('');
@@ -102,10 +106,36 @@ export function DashboardClient({
         const parsed = JSON.parse(savedBm);
         if (Array.isArray(parsed)) setBookmarkedIds(parsed);
       }
+      const savedTheme = window.localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'night') setNightMode(true);
     } catch {
       // Ignore storage errors
     }
   }, []);
+
+  // Global Ctrl+K / Cmd+K shortcut for Command Search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const toggleNightMode = () => {
+    setNightMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(THEME_KEY, next ? 'night' : 'day');
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
 
   const toggleFavorite = (symbol: string) => {
     const next = favorites.includes(symbol)
@@ -223,7 +253,11 @@ export function DashboardClient({
   if (!activeAsset) return null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F3EE] text-[#141311]">
+    <div
+      className={`flex min-h-screen flex-col bg-[#F5F3EE] text-[#141311] transition-colors duration-200 ${
+        nightMode ? 'theme-night' : ''
+      }`}
+    >
       {/* Sleek Single-Row Charcoal Editorial Masthead */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#141311] text-[#F5F3EE] shadow-sm">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -268,19 +302,37 @@ export function DashboardClient({
           </nav>
 
           {/* Right Controls */}
-          <div className="flex shrink-0 items-center gap-2">
-            {lastUpdatedLabel && (
-              <span className="hidden font-mono text-[10px] text-[#8C867B] xl:inline">
-                {lastUpdatedLabel}
-              </span>
-            )}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Pencarian cepat (Ctrl+K)"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-[#D8D3C8] transition hover:bg-white/[0.12] hover:text-white"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Cari</span>
+              <kbd className="hidden rounded bg-white/10 px-1 py-0.5 font-mono text-[9px] text-[#B6B0A4] xl:inline">
+                Ctrl K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleNightMode}
+              aria-label={nightMode ? 'Ganti ke Mode Siang' : 'Ganti ke Mode Malam'}
+              title={nightMode ? 'Mode Siang (Gading)' : 'Mode Malam (Arang)'}
+              className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] p-1.5 text-[#D8D3C8] transition hover:bg-white/[0.12] hover:text-white"
+            >
+              {nightMode ? <Sun className="h-3.5 w-3.5 text-amber-300" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
+
             <button
               type="button"
               onClick={() => setGlossaryOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-[#F5F3EE] transition hover:bg-white/[0.12]"
             >
               <BookOpen className="h-3.5 w-3.5 text-[#E5A3AD]" />
-              <span>Kamus</span>
+              <span className="hidden sm:inline">Kamus</span>
             </button>
 
             <button
@@ -399,6 +451,16 @@ export function DashboardClient({
       />
 
       <GlossaryDrawer open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
+
+      <CommandSearchModal
+        open={searchOpen}
+        assets={assets}
+        articles={articles}
+        onClose={() => setSearchOpen(false)}
+        onSelectAsset={handleInspectAsset}
+        onOpenArticle={setReadingArticle}
+        onOpenGlossary={() => setGlossaryOpen(true)}
+      />
     </div>
   );
 }

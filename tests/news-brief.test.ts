@@ -9,6 +9,7 @@ import {
 import {
   buildBeginnerAssetInsight,
   buildDailyBriefing,
+  buildShareableBriefingText,
   calculateDcaSimulation,
   calculateIdxLotScenario,
   detectGlossaryTermsInText,
@@ -211,5 +212,46 @@ describe('Market briefing & WIB formatter', () => {
     expect(dca.projectedValue).toBeGreaterThan(36_000_000);
     expect(dca.estimatedGrowth).toBeGreaterThan(0);
     expect(dca.yearlySnapshots).toHaveLength(3);
+  });
+
+  it('builds a clean shareable NusaBrief daily summary text', () => {
+    const assets: MarketAsset[] = [
+      {
+        symbol: 'IHSG',
+        displaySymbol: 'IHSG',
+        name: 'IDX Composite',
+        category: 'macro',
+        exchange: 'IDX',
+        dataSource: 'Yahoo Finance',
+        price: 7250,
+        changePercent: 0.5,
+        high24h: 7280,
+        low24h: 7210,
+        volume24h: 0,
+        quoteCurrency: 'PTS',
+        isLive: true,
+        updatedAt: '2026-12-07T08:00:00Z',
+      },
+    ];
+    const articles: NewsArticle[] = [
+      {
+        id: 'n1',
+        title: 'IHSG Dibuka Menguat Ditopang Saham Perbankan',
+        summary: 'Ringkasan',
+        url: 'https://www.cnbcindonesia.com/market/1',
+        source: 'CNBC Indonesia',
+        category: 'idx',
+        topic: 'Emiten',
+        language: 'id',
+        publishedAt: '2026-12-07T08:00:00Z',
+        relatedSymbols: ['IHSG'],
+        isLive: true,
+      },
+    ];
+
+    const text = buildShareableBriefingText(assets, articles, 'Senin, 7 Desember 2026');
+    expect(text).toContain('NusaBrief — Ringkasan Pasar');
+    expect(text).toContain('IHSG');
+    expect(text).toContain('CNBC Indonesia');
   });
 });
