@@ -40,7 +40,7 @@ export function BenchmarkStrip({ assets, onSelectAsset }: BenchmarkStripProps) {
   );
 
   return (
-    <section aria-label="Indikator Acuan Pasar" className="bg-[#1F1E1B] text-[#F5F3EE]">
+    <section aria-label="Indikator Acuan Pasar" className="no-print bg-[#1F1E1B] text-[#F5F3EE]">
       <div className="mx-auto max-w-[1320px] sm:px-6">
         <div className="flex snap-x snap-mandatory divide-x divide-white/10 overflow-x-auto lg:grid lg:grid-cols-6 lg:overflow-visible">
           {items.map((item) => {

@@ -14,6 +14,15 @@ function formatRupiah(value: number): string {
   return value < 0 ? `-Rp ${formatted}` : `Rp ${formatted}`;
 }
 
+function parseDigits(raw: string): number {
+  const digits = raw.replace(/\D/g, '');
+  return digits ? Number(digits) : 0;
+}
+
+function formatGroupedId(value: number): string {
+  return value > 0 ? Math.round(value).toLocaleString('id-ID') : '';
+}
+
 export function SimulatorView({ assets }: SimulatorViewProps) {
   const idxStocks = useMemo(() => assets.filter((a) => a.category === 'idx'), [assets]);
   const defaultStock = idxStocks[0];
@@ -105,11 +114,11 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                   Harga per Lembar (Rp)
                 </span>
                 <input
-                  type="number"
-                  min={50}
-                  step={25}
-                  value={sharePrice}
-                  onChange={(e) => setSharePrice(Math.max(1, Number(e.target.value) || 0))}
+                  type="text"
+                  inputMode="numeric"
+                  value={formatGroupedId(sharePrice)}
+                  onChange={(e) => setSharePrice(Math.max(0, parseDigits(e.target.value)))}
+                  placeholder="6.050"
                   className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                 />
                 <span className="font-mono text-[10px] font-semibold text-[#9B1C31]">
@@ -268,11 +277,11 @@ export function SimulatorView({ assets }: SimulatorViewProps) {
                     Setoran Rutin per Bulan (Rp)
                   </span>
                   <input
-                    type="number"
-                    min={100000}
-                    step={100000}
-                    value={monthlyAmount}
-                    onChange={(e) => setMonthlyAmount(Math.max(0, Number(e.target.value) || 0))}
+                    type="text"
+                    inputMode="numeric"
+                    value={formatGroupedId(monthlyAmount)}
+                    onChange={(e) => setMonthlyAmount(Math.max(0, parseDigits(e.target.value)))}
+                    placeholder="1.000.000"
                     className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                   />
                   <span className="font-mono text-[10px] font-semibold text-[#6E6960] tabular-nums">

@@ -75,6 +75,20 @@ function getExchangeSchedule(now: Date) {
   ];
 }
 
+function formatEditableAmount(raw: string): string {
+  if (!raw) return '';
+  const [intPart, decPart] = raw.split('.');
+  const formattedInt = intPart ? Number(intPart).toLocaleString('en-US') : '';
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+}
+
+function sanitizeDecimalInput(raw: string): string {
+  const cleaned = raw.replace(/,/g, '').replace(/[^0-9.]/g, '');
+  const parts = cleaned.split('.');
+  if (parts.length <= 1) return cleaned;
+  return `${parts[0]}.${parts.slice(1).join('').slice(0, 4)}`;
+}
+
 export function CrossRatesView({ assets }: CrossRatesViewProps) {
   const [amount, setAmount] = useState('1000');
   const [fromCode, setFromCode] = useState<CurrencyCode>('USD');
@@ -147,10 +161,11 @@ export function CrossRatesView({ assets }: CrossRatesViewProps) {
               <label className="flex flex-col gap-1 sm:col-span-4">
                 <span className="text-[11px] font-semibold text-[#4E4A44]">Jumlah</span>
                 <input
-                  type="number"
-                  step="any"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  type="text"
+                  inputMode="decimal"
+                  value={formatEditableAmount(amount)}
+                  onChange={(e) => setAmount(sanitizeDecimalInput(e.target.value))}
+                  placeholder="1,000"
                   className="editorial-input rounded-xl px-3 py-2 font-mono text-sm tabular-nums"
                 />
               </label>

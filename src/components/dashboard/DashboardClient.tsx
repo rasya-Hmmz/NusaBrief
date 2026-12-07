@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, BookOpen, CheckCircle2, Moon, RefreshCw, Search, Sun } from 'lucide-react';
+import { ArrowUp, BookOpen, CheckCircle2, Moon, RefreshCw, Search, Sun, WifiOff } from 'lucide-react';
 import type { Candle, MarketAsset, NewsArticle, Timeframe } from '@/lib/types';
 import { BenchmarkStrip } from './BenchmarkStrip';
 import { NewsBriefingHub } from './NewsBriefingHub';
@@ -94,18 +94,18 @@ export function DashboardClient({
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>('');
   const [todayLabel, setTodayLabel] = useState<string>('Edisi Pasar Hari Ini');
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'ok' | 'warn' } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  const showToast = useCallback((message: string) => {
-    setToastMessage(message);
+  const showToast = useCallback((message: string, tone: 'ok' | 'warn' = 'ok') => {
+    setToast({ message, tone });
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
+      setToast(null);
       toastTimerRef.current = null;
-    }, 2200);
+    }, 2600);
   }, []);
 
   useEffect(() => {
@@ -192,6 +192,18 @@ export function DashboardClient({
     };
   }, [anyOverlayOpen]);
 
+  // Honest offline/online connection notifications
+  useEffect(() => {
+    const onOffline = () => showToast('Koneksi terputus — menampilkan data terakhir', 'warn');
+    const onOnline = () => showToast('Koneksi kembali aktif', 'ok');
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [showToast]);
+
   // Show floating scroll-to-top button after scrolling down
   useEffect(() => {
     const onScroll = () => {
@@ -246,6 +258,13 @@ export function DashboardClient({
   };
 
   const refreshAll = useCallback(async (forceNews = false) => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (forceNews) {
+        showToast('Koneksi offline — menampilkan data terakhir', 'warn');
+      }
+      return;
+    }
+
     setRefreshing(true);
     try {
       const [marketRes, newsRes] = await Promise.all([
@@ -253,10 +272,12 @@ export function DashboardClient({
         fetch(forceNews ? '/api/news?refresh=1' : '/api/news', { cache: 'no-store' }),
       ]);
 
+      let updatedAny = false;
       if (marketRes.ok) {
         const mJson = (await marketRes.json()) as { assets?: MarketAsset[] };
         if (Array.isArray(mJson.assets) && mJson.assets.length > 0) {
           setAssets(mJson.assets);
+          updatedAny = true;
         }
       }
 
@@ -267,19 +288,26 @@ export function DashboardClient({
         };
         if (Array.isArray(nJson.articles) && nJson.articles.length > 0) {
           setArticles(nJson.articles);
+          updatedAny = true;
         }
         if (Array.isArray(nJson.sourcesActive)) {
           setSourcesActive(nJson.sourcesActive);
         }
       }
 
-      const updatedStamp = formatWibClock(new Date());
-      setLastUpdatedLabel(updatedStamp);
-      if (forceNews) {
-        showToast(`Data & berita diperbarui · ${updatedStamp}`);
+      if (updatedAny) {
+        const updatedStamp = formatWibClock(new Date());
+        setLastUpdatedLabel(updatedStamp);
+        if (forceNews) {
+          showToast(`Data & berita diperbarui · ${updatedStamp}`, 'ok');
+        }
+      } else if (forceNews) {
+        showToast('Gagal memuat pembaruan — menampilkan data terakhir', 'warn');
       }
     } catch {
-      // Keep current state
+      if (forceNews) {
+        showToast('Gagal terhubung — menampilkan data terakhir', 'warn');
+      }
     } finally {
       setRefreshing(false);
     }
@@ -391,7 +419,7 @@ export function DashboardClient({
       }`}
     >
       {/* Sleek Single-Row Charcoal Editorial Masthead */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#141311] text-[#F5F3EE] shadow-sm">
+      <header className="no-print sticky top-0 z-30 border-b border-white/10 bg-[#141311] text-[#F5F3EE] shadow-sm">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
           {/* Brand */}
           <div className="flex shrink-0 items-center gap-2.5">
@@ -525,6 +553,7 @@ export function DashboardClient({
             assets={assets}
             articles={articles}
             sourcesActive={sourcesActive}
+            favorites={favorites}
             bookmarkedIds={bookmarkedIds}
             todayLabel={todayLabel}
             onToggleBookmark={toggleBookmark}
@@ -569,7 +598,7 @@ export function DashboardClient({
       </main>
 
       {/* Editorial Footer */}
-      <footer className="mt-10 border-t border-[#E5E0D6] bg-[#FFFFFF]">
+      <footer className="no-print mt-10 border-t border-[#E5E0D6] bg-[#FFFFFF]">
         <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs text-[#6E6960] sm:flex-row sm:px-6 sm:text-left">
           <p>
             Seluruh berita, data harga, dan simulasi disajikan untuk informasi dan edukasi publik.
@@ -602,21 +631,25 @@ export function DashboardClient({
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Kembali ke atas"
           title="Kembali ke atas"
-          className="animate-toast-enter fixed bottom-5 right-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0D6] bg-[#141311] text-[#FAF8F4] shadow-lg transition hover:bg-[#9B1C31]"
+          className="no-print animate-toast-enter fixed bottom-5 right-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0D6] bg-[#141311] text-[#FAF8F4] shadow-lg transition hover:bg-[#9B1C31]"
         >
           <ArrowUp className="h-4 w-4" />
         </button>
       )}
 
       {/* Non-Intrusive Feedback Toast */}
-      {toastMessage && (
+      {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="animate-toast-enter fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#141311] px-4 py-2 text-xs font-medium text-[#FAF8F4] shadow-lg"
+          className="no-print animate-toast-enter fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#141311] px-4 py-2 text-xs font-medium text-[#FAF8F4] shadow-lg"
         >
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-          <span className="whitespace-nowrap">{toastMessage}</span>
+          {toast.tone === 'warn' ? (
+            <WifiOff className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+          ) : (
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+          )}
+          <span className="whitespace-nowrap">{toast.message}</span>
         </div>
       )}
 

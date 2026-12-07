@@ -368,3 +368,19 @@ a:focus-visible {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(20, 19, 17, 0.34);
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #141311 !important;
+  }
+  .editorial-card,
+  .editorial-panel {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

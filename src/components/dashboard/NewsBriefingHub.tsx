@@ -10,6 +10,7 @@ import {
   Copy,
   ExternalLink,
   Search,
+  Star,
   X,
 } from 'lucide-react';
 import type { MarketAsset, NewsArticle, NewsCategory, NewsLanguage } from '@/lib/types';
@@ -26,6 +27,7 @@ interface NewsBriefingHubProps {
   assets: MarketAsset[];
   articles: NewsArticle[];
   sourcesActive: string[];
+  favorites: string[];
   bookmarkedIds: string[];
   todayLabel?: string;
   onToggleBookmark: (id: string) => void;
@@ -56,6 +58,7 @@ export function NewsBriefingHub({
   assets,
   articles,
   sourcesActive,
+  favorites,
   bookmarkedIds,
   todayLabel,
   onToggleBookmark,
@@ -135,6 +138,15 @@ export function NewsBriefingHub({
     : [];
   const visibleWireArticles = wireArticles.slice(0, visibleCount);
   const remainingWireCount = Math.max(0, wireArticles.length - visibleWireArticles.length);
+
+  const favoriteAssets = useMemo(
+    () =>
+      favorites
+        .map((sym) => assets.find((a) => a.symbol === sym))
+        .filter((a): a is MarketAsset => Boolean(a))
+        .slice(0, 6),
+    [assets, favorites]
+  );
 
   const handleSymbolClick = (displaySym: string) => {
     const matched = assetByDisplay.get(displaySym.toUpperCase());
@@ -512,6 +524,45 @@ export function NewsBriefingHub({
           )}
         </aside>
       </div>
+
+      {/* 2b. Active Personal Watchlist Strip ("Pantauan Saya") */}
+      {favoriteAssets.length > 0 && (
+        <section
+          aria-label="Pantauan Saya"
+          className="editorial-card flex flex-wrap items-center gap-2 rounded-2xl px-4 py-3"
+        >
+          <span className="inline-flex shrink-0 items-center gap-1.5 pr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#9B1C31]">
+            <Star className="h-3.5 w-3.5 fill-[#9B1C31] text-[#9B1C31]" />
+            Pantauan Saya
+          </span>
+          <div className="flex flex-1 flex-wrap items-center gap-2">
+            {favoriteAssets.map((item) => {
+              const isUp = item.changePercent >= 0;
+              return (
+                <button
+                  key={item.symbol}
+                  type="button"
+                  onClick={() => onInspectAsset(item.symbol)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#EAE5DC] bg-[#FAF8F4] px-2.5 py-1 font-mono text-xs transition hover:border-[#141311] hover:bg-white"
+                >
+                  <span className="font-bold text-[#141311]">{item.displaySymbol}</span>
+                  <span className="text-[#4E4A44] tabular-nums">
+                    {formatAssetPrice(item.price, item.category, item.quoteCurrency)}
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold tabular-nums ${
+                      isUp ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                    }`}
+                  >
+                    {isUp ? '+' : ''}
+                    {item.changePercent.toFixed(2)}%
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 3. Structured Headline Wire Index (Zero blog cards, zero third-party photos) */}
       <section className="flex flex-col gap-5 pt-2">
