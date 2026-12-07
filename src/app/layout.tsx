@@ -22,11 +22,36 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://nusabrief.vercel.app'),
   title: 'NusaBrief — Berita & Informasi Saham Indonesia, Global & Forex',
   description:
     'Publikasi berita dan pusat informasi pasar terupdate untuk Saham Indonesia (IDX), Saham Global, dan Forex yang mudah dipahami, dilengkapi ringkasan harian, agenda ekonomi, simulasi pemula, dan kamus pasar.',
+  keywords: [
+    'berita saham indonesia',
+    'IHSG hari ini',
+    'saham IDX',
+    'kurs USD IDR',
+    'berita forex',
+    'belajar saham pemula',
+    'kalkulator lot saham',
+    'NusaBrief',
+  ],
   authors: [{ name: 'Rasya' }],
   creator: 'Rasya',
+  openGraph: {
+    type: 'website',
+    locale: 'id_ID',
+    siteName: 'NusaBrief',
+    title: 'NusaBrief — Berita & Informasi Saham Indonesia, Global & Forex',
+    description:
+      'Pantau IHSG, saham Indonesia & global, kurs Forex, analisis 10 detik, kamus istilah, dan simulasi pemula dalam satu layar.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'NusaBrief — Berita & Informasi Saham Indonesia, Global & Forex',
+    description:
+      'Berita pasar terupdate dan analisis sederhana untuk Saham IDX, Saham Global, dan Forex.',
+  },
 };
 
 export const viewport: Viewport = {

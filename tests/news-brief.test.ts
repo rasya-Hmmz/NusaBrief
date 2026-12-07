@@ -17,6 +17,7 @@ import {
   formatRelativeWib,
 } from '@/lib/market-brief';
 import { computeTechnicalSummary } from '@/lib/trading-math';
+import { checkRateLimit } from '@/lib/rate-limit';
 import type { Candle, MarketAsset, NewsArticle } from '@/lib/types';
 
 describe('News feed parser and classifier', () => {
@@ -253,5 +254,16 @@ describe('Market briefing & WIB formatter', () => {
     expect(text).toContain('NusaBrief — Ringkasan Pasar');
     expect(text).toContain('IHSG');
     expect(text).toContain('CNBC Indonesia');
+  });
+
+  it('enforces sliding-window API rate limits cleanly', () => {
+    const key = 'test-ip-bucket';
+    expect(checkRateLimit(key, 2, 60_000, 1000).allowed).toBe(true);
+    expect(checkRateLimit(key, 2, 60_000, 2000).allowed).toBe(true);
+    const blocked = checkRateLimit(key, 2, 60_000, 3000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
+    // After window expires, requests are allowed again
+    expect(checkRateLimit(key, 2, 60_000, 62_000).allowed).toBe(true);
   });
 });

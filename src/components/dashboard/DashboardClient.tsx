@@ -8,6 +8,7 @@ import { NewsBriefingHub } from './NewsBriefingHub';
 import { NewsReaderDrawer } from './NewsReaderDrawer';
 import { GlossaryDrawer } from './GlossaryDrawer';
 import { CommandSearchModal } from './CommandSearchModal';
+import { AboutSourcesModal } from './AboutSourcesModal';
 import { MarketDataTable } from './MarketDataTable';
 import { AssetAnalyticsView } from './AssetAnalyticsView';
 import { AssetCompareCard } from './AssetCompareCard';
@@ -85,6 +86,7 @@ export function DashboardClient({
   const [readingArticle, setReadingArticle] = useState<NewsArticle | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState<boolean>(false);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [aboutOpen, setAboutOpen] = useState<boolean>(false);
   const [nightMode, setNightMode] = useState<boolean>(false);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -434,9 +436,18 @@ export function DashboardClient({
             Seluruh berita, data harga, dan simulasi disajikan untuk informasi dan edukasi publik.
             Bukan nasihat keuangan atau ajakan transaksi.
           </p>
-          <p className="font-serif text-sm font-bold text-[#141311]">
-            NusaBrief · Crafted by Rasya
-          </p>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setAboutOpen(true)}
+              className="font-semibold text-[#9B1C31] underline-offset-4 hover:underline"
+            >
+              Tentang &amp; Sumber Data
+            </button>
+            <p className="font-serif text-sm font-bold text-[#141311]">
+              NusaBrief · Crafted by Rasya
+            </p>
+          </div>
         </div>
       </footer>
 
@@ -461,6 +472,8 @@ export function DashboardClient({
         onOpenArticle={setReadingArticle}
         onOpenGlossary={() => setGlossaryOpen(true)}
       />
+
+      <AboutSourcesModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   );
 }
