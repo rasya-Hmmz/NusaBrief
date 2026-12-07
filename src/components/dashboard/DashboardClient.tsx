@@ -128,6 +128,13 @@ export function DashboardClient({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    document.body.classList.toggle('theme-night', nightMode);
+    return () => {
+      document.body.classList.remove('theme-night');
+    };
+  }, [nightMode]);
+
   const toggleNightMode = () => {
     setNightMode((prev) => {
       const next = !prev;

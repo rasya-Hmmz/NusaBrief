@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, ChevronRight, Search, Star } from 'lucide-react';
+import { ArrowUpDown, ChevronRight, Download, Search, Star } from 'lucide-react';
 import type { AssetCategory, MarketAsset } from '@/lib/types';
 import { formatAssetPrice, formatCompactNumber } from '@/lib/trading-math';
 
@@ -91,6 +91,52 @@ export function MarketDataTable({
     return filtered;
   }, [assets, filter, favorites, query, sortKey, sortDir]);
 
+  const handleExportDatasetCsv = () => {
+    const header = [
+      'Symbol',
+      'Name',
+      'Category',
+      'Exchange',
+      'Price',
+      'QuoteCurrency',
+      'Change24hPercent',
+      'Low24h',
+      'High24h',
+      'Week52Low',
+      'Week52High',
+      'Volume24h',
+      'DataSource',
+      'UpdatedAtUTC',
+    ].join(',');
+    const csvRows = rows.map((item) =>
+      [
+        `"${item.displaySymbol}"`,
+        `"${item.name.replace(/"/g, '""')}"`,
+        item.category,
+        `"${item.exchange}"`,
+        item.price,
+        item.quoteCurrency,
+        item.changePercent,
+        item.low24h,
+        item.high24h,
+        item.fiftyTwoWeekLow ?? '',
+        item.fiftyTwoWeekHigh ?? '',
+        item.volume24h,
+        `"${item.dataSource}"`,
+        item.marketTime || item.updatedAt,
+      ].join(',')
+    );
+    const blob = new Blob([[header, ...csvRows].join('\n')], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nusabrief-market-dataset-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <section className="editorial-card rounded-2xl p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3 pb-4">
@@ -103,15 +149,26 @@ export function MarketDataTable({
           </p>
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6F695F]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari IHSG, BBCA, NVDA, USD/IDR..."
-            className="editorial-input w-full py-1.5 pl-8 pr-3 text-xs placeholder:text-[#8C857B]"
-          />
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative flex-1 sm:w-64 sm:flex-initial">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6F695F]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari IHSG, BBCA, NVDA, USD/IDR..."
+              className="editorial-input w-full rounded-xl py-1.5 pl-8 pr-3 text-xs placeholder:text-[#8C857B]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExportDatasetCsv}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#141311] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#141311] transition hover:bg-[#141311] hover:text-[#FAF8F4]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Unduh CSV</span>
+          </button>
         </div>
       </div>
 
