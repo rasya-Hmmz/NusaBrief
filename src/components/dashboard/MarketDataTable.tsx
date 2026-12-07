@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { ArrowUpDown, ChevronRight, Download, Search, Star } from 'lucide-react';
 import type { AssetCategory, MarketAsset } from '@/lib/types';
 import { formatAssetPrice, formatCompactNumber } from '@/lib/trading-math';
+import { safeCsvCell } from '@/lib/security';
 
 interface MarketDataTableProps {
   assets: MarketAsset[];
@@ -113,20 +114,20 @@ export function MarketDataTable({
     ].join(',');
     const csvRows = rows.map((item) =>
       [
-        `"${item.displaySymbol}"`,
-        `"${item.name.replace(/"/g, '""')}"`,
-        item.category,
-        `"${item.exchange}"`,
-        item.price,
-        item.quoteCurrency,
-        item.changePercent,
-        item.low24h,
-        item.high24h,
-        item.fiftyTwoWeekLow ?? '',
-        item.fiftyTwoWeekHigh ?? '',
-        item.volume24h,
-        `"${item.dataSource}"`,
-        item.marketTime || item.updatedAt,
+        safeCsvCell(item.displaySymbol),
+        safeCsvCell(item.name),
+        safeCsvCell(item.category),
+        safeCsvCell(item.exchange),
+        safeCsvCell(item.price),
+        safeCsvCell(item.quoteCurrency),
+        safeCsvCell(item.changePercent),
+        safeCsvCell(item.low24h),
+        safeCsvCell(item.high24h),
+        safeCsvCell(item.fiftyTwoWeekLow ?? ''),
+        safeCsvCell(item.fiftyTwoWeekHigh ?? ''),
+        safeCsvCell(item.volume24h),
+        safeCsvCell(item.dataSource),
+        safeCsvCell(item.marketTime || item.updatedAt),
       ].join(',')
     );
     const blob = new Blob([[header, ...csvRows].join('\n')], {

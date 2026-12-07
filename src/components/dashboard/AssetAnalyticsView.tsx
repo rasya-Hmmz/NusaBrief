@@ -14,6 +14,7 @@ import {
   formatRelativeWib,
 } from '@/lib/market-brief';
 import { CleanPriceChart } from './CleanPriceChart';
+import { safeCsvCell } from '@/lib/security';
 
 interface AssetAnalyticsViewProps {
   assets: MarketAsset[];
@@ -119,13 +120,13 @@ export function AssetAnalyticsView({
     const header = 'TimestampUTC,TimestampWIB,Open,High,Low,Close,Volume';
     const rows = candles.map((c) =>
       [
-        new Date(c.time).toISOString(),
-        `"${formatWibDateTime(c.time)} WIB"`,
-        c.open,
-        c.high,
-        c.low,
-        c.close,
-        c.volume,
+        safeCsvCell(new Date(c.time).toISOString()),
+        safeCsvCell(`${formatWibDateTime(c.time)} WIB`),
+        safeCsvCell(c.open),
+        safeCsvCell(c.high),
+        safeCsvCell(c.low),
+        safeCsvCell(c.close),
+        safeCsvCell(c.volume),
       ].join(',')
     );
     const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
