@@ -1,29 +1,29 @@
 import Link from 'next/link';
-import { ArrowLeft, Database } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#0B0E14] px-6 text-center">
-      <div className="terminal-panel max-w-md rounded-2xl p-8">
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-400/10 text-sky-300">
-          <Database className="h-5 w-5" />
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F5F3EE] px-6 text-center text-[#141311]">
+      <div className="editorial-card max-w-md rounded-2xl p-8">
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#9B1C31] font-serif text-xl font-bold text-[#FAF8F4]">
+          N
         </div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
-          404 · Dataset Not Found
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#9B1C31]">
+          404 · Halaman Tidak Ditemukan
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">
-          Market view not found
+        <h1 className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#141311]">
+          Halaman tidak tersedia
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          The requested page does not exist on RYUWI Data. Return to the main dashboard to inspect
-          live Crypto, Stock, and Forex market feeds.
+        <p className="mt-2 text-sm leading-relaxed text-[#4E4A44]">
+          Halaman yang kamu cari tidak ditemukan di NusaBrief. Kembali ke beranda untuk melihat
+          berita pasar, data saham IDX &amp; global, dan kurs forex terbaru.
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-400/10 px-4 py-2.5 text-sm font-medium text-sky-300 transition hover:bg-sky-400/20"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#141311] px-4 py-2.5 text-xs font-semibold text-[#FAF8F4] transition hover:bg-[#9B1C31]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Dashboard
+          Kembali ke NusaBrief
         </Link>
       </div>
     </main>

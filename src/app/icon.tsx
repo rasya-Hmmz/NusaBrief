@@ -16,16 +16,15 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#0B0E14',
+          background: '#9B1C31',
           borderRadius: 8,
-          border: '1.5px solid #22C58B',
-          color: '#E6ECF5',
-          fontSize: 18,
+          color: '#FAF8F4',
+          fontSize: 19,
           fontWeight: 700,
-          letterSpacing: '-0.04em',
+          fontFamily: 'Georgia, serif',
         }}
       >
-        R
+        N
       </div>
     ),
     { ...size }

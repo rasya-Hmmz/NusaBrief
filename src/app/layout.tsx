@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'RYUWI Market Brief — Berita & Info Saham Indonesia, Global & Forex',
+  title: 'NusaBrief — Berita & Informasi Saham Indonesia, Global & Forex',
   description:
     'Publikasi berita dan pusat informasi pasar terupdate untuk Saham Indonesia (IDX), Saham Global, dan Forex yang mudah dipahami, dilengkapi ringkasan harian, agenda ekonomi, simulasi pemula, dan kamus pasar.',
   authors: [{ name: 'Rasya' }],

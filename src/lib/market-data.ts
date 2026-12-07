@@ -365,7 +365,7 @@ async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RYUWI-MarketBrief/1.0)' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NusaBrief/1.0)' },
       cache: 'no-store',
     });
   } finally {

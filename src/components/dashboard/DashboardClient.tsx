@@ -23,8 +23,8 @@ interface DashboardClientProps {
 
 type DashboardView = 'news' | 'markets' | 'simulator' | 'rates';
 
-const FAVORITES_KEY = 'ryuwi_data_favorites_v2';
-const BOOKMARKS_KEY = 'ryuwi_news_bookmarks_v1';
+const FAVORITES_KEY = 'nusabrief_favorites_v1';
+const BOOKMARKS_KEY = 'nusabrief_bookmarks_v1';
 
 const NAV_TABS: Array<{ id: DashboardView; label: string }> = [
   { id: 'news', label: 'Berita & Briefing' },
@@ -230,11 +230,11 @@ export function DashboardClient({
           {/* Brand */}
           <div className="flex shrink-0 items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#9B1C31] font-serif text-base font-bold text-[#FAF8F4]">
-              R
+              N
             </div>
             <div className="flex items-center gap-2">
               <h1 className="font-serif text-lg font-bold tracking-tight text-[#FAF8F4] sm:text-xl">
-                RYUWI Market Brief
+                NusaBrief
               </h1>
               <span className="hidden items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[#D8D3C8] lg:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -383,7 +383,7 @@ export function DashboardClient({
             Bukan nasihat keuangan atau ajakan transaksi.
           </p>
           <p className="font-serif text-sm font-bold text-[#141311]">
-            RYUWI Market Brief · Crafted by Rasya
+            NusaBrief · Crafted by Rasya
           </p>
         </div>
       </footer>

@@ -1,4 +1,4 @@
-# RYUWI Market Brief
+# NusaBrief
 
 Publikasi berita dan pusat informasi pasar terupdate untuk **Saham Indonesia (IDX)**, **Saham Global**, dan **Forex** — dirancang khusus agar mudah dipahami pembaca baru maupun investor aktif, dengan tampilan editorial majalah finansial modern.
 

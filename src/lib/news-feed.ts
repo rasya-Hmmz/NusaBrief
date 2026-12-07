@@ -318,7 +318,7 @@ async function fetchFeed(config: FeedSourceConfig): Promise<NewsArticle[]> {
     const res = await fetch(config.url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; RYUWI-MarketBrief/1.0)',
+        'User-Agent': 'Mozilla/5.0 (compatible; NusaBrief/1.0)',
         Accept: 'application/rss+xml, application/xml, text/xml, */*',
       },
       cache: 'no-store',
